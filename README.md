@@ -13,7 +13,9 @@ arks' fighters emerging, the standoff, and "All ships. Weapons free." Headphones
   trigger or a pinch plays it again.
 - On a computer: **WATCH ON SCREEN** (drag to look, Space to pause, R to restart).
 
-Built with three.js from the film's own scene code, models, voices and music. Everything is at one scale (a flagship
-is 0.89 m long), and every scene starts with its subject straight ahead at eye level, so you never have to turn your
-head or look up. Each scene holds still or glides slowly in a straight line, with hard cuts between scenes. The gas
-giant and its moons are real 3D spheres, and the stars are the VR Battle Room's. The design notes are in DESIGN.md.
+Built with three.js from the film's own scene code, models, voices and music. You stand at a command table: everything
+is at one scale (a flagship is 0.89 m long), you look slightly down onto the ships, and they move through the space
+(Ardent comes out of the warp and at you, the fleet arrives and launches its fighters, the arks advance on you).
+Every scene starts with its subject in front of you, so you never have to turn round or look up, and the cuts are
+hard cuts. The gas giant is a huge sphere far behind everything, and the stars are the VR Battle Room's. The design
+notes are in DESIGN.md.

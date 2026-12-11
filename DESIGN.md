@@ -10,26 +10,34 @@ card appears.
 - Length: 81.85 s of picture (the film's 0-91.85 s with the 10 s moons scene cut), then about 1.3 s of r06 over
   black, then the end card.
 
-**v2 (2026-12-10), after the user watched v1 on the Quest 3S.** All seven notes are applied:
+**v3 (2026-12-10).** The user watched v1 and then v2 on the Quest 3S. v2 (one scale, everything straight ahead at eye
+level, riding along with the ships) "lost its life": "there's no movement now in the beginning", "I liked the
+top-down feel more", "the enemy ships are inside the planet?", "I'm INSIDE a ship", "the planet feels way too close
+and doesn't feel big enough". v3 keeps from v2:
+- one ship scale (S = 36 units per metre: a flagship is 0.89 m long, an ark 0.72 m, a fighter about 1 cm)
+- one forward heading and nothing above eye level
+- every scene starting with its subject ahead
+- hard cuts and the moons scene cut (a ripple edit; the sound crossfades over 0.6 s; r02 at VR 55.7 s)
+- upright captions and the VR Battle Room's stars
 
-1. One scale for the whole piece, S = 36 units per metre (the talk scene's 40, a touch bigger: a 32-unit flagship is
-   0.89 m long, an ark 0.72 m).
-2. The moons scene is cut: a ripple edit in picture and sound. The sound crossfades over 0.6 s across the join, and
-   r02 plays 10 s earlier in VR time (55.7 s) than in the film (65.7 s).
-3. The viewer never turns their head and never looks up. There is one forward heading for the whole piece (the
-   head's yaw when it starts). Every scene's subject is framed straight ahead, at or just below eye level, inside
-   +-20 deg across and -13..+9 deg vertically from its first frame to its last (the brief's limit is +-25 / +-15).
-   The camera never rotates, and a scene only glides in one straight line at <= 0.25 m/s.
-4. Hard cuts, no fades; the heading is the same across every cut.
-5. The giant and its moons are real 3D spheres (the film's planet and moon shaders and lighting) at 16-32 m, with
-   stereo depth. They are bigger (an angular zoom of 1.8 about the giant, the moons another 2x), so some moons are off
-   to the side.
-6. The stars are the VR Battle Room's.
-7. The captions are upright, face you straight on, and sit 0.42 m below the eye line at 1.6 m. They follow your
-   head's yaw gently.
+It brings back from v1, and fixes:
+- **A command table.** You stand still above the action and look slightly DOWN onto it (15-40 deg), with the
+  ships 2-5 m away (closer in the close-ups). Looking down is fine; looking up never happens.
+- **Movement.** The camera does not move at all; the film's ships move through the space:
+  - Ardent comes out of the warp and at you, then passes across
+  - the flagships warp in and slow into formation
+  - fighters drop and form up
+  - the arks advance toward you
+  - squads stream out
 
-The look-here glow is switched off: with the framing it is not needed. Sections 2, 3 and 5 below are the v2 design.
-Section 1 (the research) is unchanged.
+  Each scene starts with its subject within +-25 deg; moving action stays inside a +-45 deg forward arc.
+- **The giant is huge and far:** a sphere 1 km away and 42 deg across (the film's is 13 deg), lit like the film,
+  drawn behind every ship. The moons are 700 m away. The stars are behind it (1.5-2.3 km).
+- **Nothing intersects the planet, and the viewer never clips into a ship.** Both are automated checks in the box
+  test, run on every scene at 60 moments, and a failure fails the test.
+
+The look-here glow stays off. Sections 2, 3 and 5 below are the v3 design (v1 and v2 are in git history). Section 1
+(the research) is unchanged.
 
 ## 1. Research: how "Tales from Soda Island" tells a story in VR
 
@@ -66,84 +74,71 @@ Voices of VR #1446 (*The Art of Change*)
 (https://voicesofvr.com/1446-studio-syros-the-art-of-change-is-the-best-immersive-music-video-experience-ive-seen-so-far-pushing-at-the-edges-of-spatial-grammar/);
 Meta's series page / blog (https://www.meta.com/blog/new-quill-series-tales-from-soda-island-presents-the-multiverse-bakery-a-galaxy-spanning-vr-short-film/).
 
-## 2. VR cinematic rules applied (v2)
+## 2. VR cinematic rules applied (v3)
 
-1. **One scale.** S = 36 world units per metre everywhere (1 unit = 100 m), so a ship is always the same size: a
-   flagship is 0.89 m, an ark 0.72 m, a fighter about 1 cm. The fleet scenes are a tabletop. The close scenes put
-   you about a metre from a flagship or an ark.
-2. **One heading; you never turn.** "Forward" is fixed once, when playback starts. Each scene's world is placed
-   (yaw only, level) so that its subject is straight ahead, so a seated viewer can watch the whole piece without
-   turning their head or looking up.
-3. **The subject stays in a comfortable cone.** It stays inside +-20 deg across and -13..+9 deg vertically (a margin
-   inside the brief's +-25 / +-15), from the scene's first frame to its last.
-4. **No camera rotation; translation only.** Within a scene the view either holds still or glides in one straight
-   line at a constant speed (at most 0.25 m/s, in passby and warp, riding along with Ardent).
-5. **Hard cuts** on the film's own cut points (plus the two in-shot cuts: deploy bay -> wide, emerge close -> wide).
-   The final cut to black, before the guns, is a hard cut too.
-6. **Level horizon:** the world's up is always up, with no roll and no pitch. The sun's glare card stays level.
-7. **Sound leads gently:** the one-shot effects lean a little toward straight ahead if you look away. Voices and
-   music stay centred, as in the film.
-8. **Comfort:** seated, with a black pre-roll while the head pose settles, no flashing (the film's guards against
-   sub-pixel blinking are kept), and upright captions below the eye line.
+1. **One scale:** S = 36 world units per metre everywhere (1 unit = 100 m), so a ship is always the same size. The
+   viewer's distance does the framing, never resizing.
+2. **A command table, looked down onto:** you stand above the action and look 15-40 deg down onto ships 2-5 m away
+   (1.6-2 m in the close-ups of Ardent's bow and the hero ark). This is the "top-down feel" of v1, without v1's
+   changes of scale.
+3. **The ships move; the camera does not.** Every scene is a fixed viewpoint: no rotation, no translation, no riding
+   along. The life comes from the film's own motion passing through the table (section 3).
+4. **One heading, nothing above eye level.** "Forward" is fixed when playback starts. Each scene's world is placed
+   (yaw only, level) so that its subject starts within +-25 deg of straight ahead and is never above eye level (+5
+   deg). Moving action may travel across the view but stays inside +-45 deg.
+5. **Hard cuts** on the film's own cut points (plus the two in-shot cuts: deploy bay -> fleet, emerge close -> line).
+   The heading never changes across a cut. The final cut to black, before the guns, is a hard cut.
+6. **Level horizon:** no roll, no pitch. The sun's glare card stays level.
+7. **The viewer is never in or near a ship:** the eye stays at least 0.5 m outside every hull's bounding box, all
+   the time (an automated check).
+8. **Sound:** voices and music are centred, as in the film. The one-shot effects lean a little toward straight
+   ahead if you look away.
+9. **Comfort:** seated, a black pre-roll while the head pose settles, no flashing (the film's guards against
+   sub-pixel blinking are kept), and upright captions 0.42 m below the eye line at 1.6 m.
 
-### How the framing is computed (`vr/src/stage.js` autoFrame)
+### The giant, the moons and the stars
 
-Each scene is framed from the film's own posed world, not by hand, so it keeps working if a shot changes:
+- **The giant:** a real sphere with the film's planet shader and light, drawn in the sky pass behind every ship. It
+  is 1 km away (stereo infinity: it reads as huge and far, never close) and 42 deg across, more than three times
+  the film's 13 deg. On the fleet's heading it fills the view beyond the table.
+- **The moons:** 700 m away, seen through the same angular zoom about the giant's centre (x3.2: every direction away
+  from it and every apparent size). They sit well out beside it, and some are outside the forward view.
+- **No ship is behind the planet:** every posed ship, at every checked moment, is ray-tested against the giant's and
+  the moons' spheres. The farthest ships (the arks at the start of contacts) are about 90 m away, far in front of
+  the giant's surface at about 640 m.
+- **The stars:** the VR Battle Room's: 1800 points, 1.6 px, blue-grey 0x8899bb, no size attenuation, no tone mapping,
+  travelling with your head. Their shell is 1.5-2.3 km here (90-140 m in the Battle Room) so that they sit behind the
+  giant; at either distance they are at stereo infinity, so they look the same. The film's starfield, Milky Way band
+  and telescope field are hidden.
 
-1. At load, the director poses each scene at 12 moments.
-2. The scene's subject is read straight from the director's instanced ship pools: the centre, nose and tail of
-   every posed carrier, fighter, ark or Shard, filtered to the scene's subject.
-3. The scene's straight-ahead direction is chosen per scene: the film camera's own direction, the fleet's heading,
-   or broadside to Ardent.
-4. The glide follows Ardent or the subject's centre, capped at 0.25 m/s.
-5. For a straight-ahead direction and a glide, the cone's limits are linear in the eye position. At a fixed depth,
-   the sideways and vertical limits are separate intervals, so a bisection on the depth finds the closest eye that
-   keeps every point inside the cone at every moment. The eye is centred in what is left.
-6. The test (tools/test-vr.mjs, phase `cone`) re-checks every scene at 15 moments.
+## 3. Per-scene staging (v3) and what moves
 
-### The giant and the moons
+Each place is written relative to the film's own world (Ardent's arrival line, Ardent's rest point, the fleet
+heading F04, the hero ark's hold) in `vr/src/stage.js`. Film times are from `js/timeline.js`; VR times are after the
+moons cut.
 
-The film puts the giant 4e5 units away (13 deg across) and the moons 30,000 units away: flat, at infinity, with no
-stereo depth. In VR they are spheres with the film's own planet and moon shaders. They are drawn in the sky pass,
-in their true directions, but at a few tens of metres:
-- **The giant** sits 15% beyond the scene's farthest subject (16-32 m), so the ships are always in front of it.
-- **The moons** sit at 72% of that distance (at least 12 m), in front of the giant.
-- **Bigger:** they are seen through an angular zoom of 1.8 about the giant's centre (the giant becomes 23 deg across),
-  and the moons are another 2x, so some moons are off to the side (as the user allowed).
+The measured columns come from the box test (`checks` phase, 60 moments per scene, `checks.json`):
+- start az / el: the subject at its first moment, in degrees (az + right, el + up)
+- arc az: the subject over the whole scene
+- distance: the subject in metres
+- nearest hull: the closest any hull comes to the eye, in metres (the limit is 0.5)
 
-### The stars
+| # | Scene | VR time | Where you are | What moves | Start az / el | Arc az | Distance | Nearest hull |
+|---|---|---|---|---|---|---|---|---|
+| 1 | warp | 0.00-8.10 | On Ardent's arrival line, 3.2 m ahead of where it drops out of warp and 1 m above it, looking back down the line. | Ardent's light streak comes straight at you out of the dark, snaps into the ship ahead and below, and the ship keeps coming, closing from 5 m to 1.8 m. | [8.6,11.2] / [-18.8,-14.6] | [6.3,22.1] | 1.77-5.18 m | 1.66 m |
+| 2 | passby | 8.10-16.62 | Beside its line on the sunlit side, 2 m out and 0.8 m up. | Ardent, all drives burning, passes across in front of you from the right (+24 deg) to the left (-45 deg). | [1.3,24.2] / [-21.8,-20] | [-44.6,24.2] | 2.24-3.04 m | 2.1 m |
+| 3 | arrivals | 16.62-25.62 | The table from the fleet's sunlit flank, 5 m out, 22 deg down. | Ardent slows into place, and the four other flagships warp in one after another and decelerate into the wedge beside it. | [3,14.2] / [-23.2,-22.3] | [-9.3,14.2] | 4.76-5.34 m | 2.3 m |
+| 4 | bay | 25.62-33.12 | Just off Ardent's bow, 0.2 m above it, looking back along it. | Ardent's doors open and its fighters drop out underneath; the fleet's fighters start forming up. | [-15,-9.7] / [-8.3,-5.1] | [-15,-9.7] | 1.63-2.49 m | 1.6 m |
+| 5 | fleet | 33.12-42.12 | Behind and above Ardent, 3 m out, about 33 deg down. | The fighter blocks spread and settle round Ardent, with the wedge on either side and the giant filling the view beyond. | [-24.6,24.6] / [-36.7,-29.1] | [-26.4,26.5] | 3.26-4 m | 3.14 m |
+| 6 | talk | 42.12-49.12 | Lower, behind the fleet, 4 m out, 17 deg down. | The fleet holds against the giant; r01 "All ships accounted for." | [-19.8,19.9] / [-18.6,-15.2] | [-19.8,19.9] | 3.93-4.78 m | 3.78 m |
+| 7 | contacts | 49.12-60.12 | Out in front of our line, 2 m up, looking toward the giant. | The seven arks come in out of the giant's direction, from 90 m to 6.4 m, slowing as they come, and stop in a wall across the table; r02 "Seven ships inbound." | [-4.1,4.2] / [-1.7,-1.3] | [-44.1,44.1] | 6.38-90.22 m | 6.29 m |
+| 8 | emerge | 60.12-66.52 | 1.8 m from the hero ark, 25 deg down onto it. | Its squads of four drop out from under the cowl and fly off; the other arks launch beside it. | [-12.2,9.8] / [-27.1,-22.5] | [-12.2,9.8] | 1.67-1.99 m | 0.94 m |
+| 9 | line | 66.52-76.12 | Beyond the end of their line, 2.8 m up, looking down along it. | Every ark's squads stream out and form up in front of the line, which recedes diagonally away from you. | [-16.6,15.9] / [-35,-10.3] | [-16.6,15.9] | 4.84-15.52 m | 4.47 m |
+| 10 | standoff | 76.12-81.85 | Behind and above our line (the command table). | Our wedge is below you and their line is across the gap, 23 m away, against the giant. Their hulls light up amber; r06 "All ships. Weapons free." Then a hard cut to black before the first shot. | [-15.5,15.5] / [-39.3,-6] | [-15.5,15.5] | 3.73-22.64 m | 3.59 m |
 
-The film's starfield, its Milky Way band and its telescope field are hidden. The stars are now the VR Battle Room's
-(vr-battle-room/js/main.js):
-- 1800 points on a 90-140 m shell around your head, travelling with you
-- 1.6 px, blue-grey 0x8899bb
-- no size attenuation and no tone mapping
-
-## 3. Per-scene staging (v2: one scale, everything straight ahead)
-
-Film times are from `js/timeline.js`; VR times are after the moons cut. Each scene starts with its subject already
-straight ahead. The az, el and distance columns are measured by the box test (`cone` phase) across the whole scene:
-az is degrees across (+ right), el degrees up/down, and distance is the subject in metres.
-
-| # | Scene | Film time | VR time | Forward / subject | Glide | Subject az | Subject el | Distance | Giant |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | warp | 0.00-8.10 | 0.00-8.10 | The film's opening direction. Ardent's streak arrives and it snaps in ahead of you, then cruises on; the view rides along so it stays in front. | rides with Ardent 0.25 m/s | [-19.7,19.2] | [-2,-0.9] | [0.6,1.3] m | 16 m |
-| 2 | passby | 8.10-16.62 | 8.10-16.62 | Broadside to Ardent, about 1.2 m off its flank, riding along as it cruises past with its drives lit. | rides with Ardent 0.249 m/s | [-20,20] | [-2.1,-2] | [1.2,1.3] m | 16 m |
-| 3 | arrivals | 16.62-25.62 | 16.62-25.62 | The film's direction: behind Ardent, toward the giant. The other four flagships warp in on both flanks; all five end inside the cone. | with Ardent 0.124 m/s | [-20.1,20] | [-2.5,-1.7] | [7.8,9.3] m | 16 m |
-| 4 | bay | 25.62-33.12 | 25.62-33.12 | Broadside to Ardent at eye level, 1.2 m away, as the doors open and its fighters drop out and form up. | held 0 m/s | [-20,20] | [-4.4,0.4] | [1.2,1.3] m | 16 m |
-| 5 | fleet | 33.12-42.12 | 33.12-42.12 | The fleet's heading, from behind: all five flagships and their fighter blocks on the table, the giant beyond. | drifts with the fleet 0.025 m/s | [-20,20] | [-2.9,-1.5] | [7.8,9.1] m | 16 m |
-| 6 | talk | 42.12-49.12 | 42.12-49.12 | The same view and heading: the fleet silhouetted against the giant. r01 "All ships accounted for." | held 0 m/s | [-20,20] | [-2.7,-1.8] | [7.8,9.1] m | 16 m |
-| 7 | contacts | 59.12-70.12 | 49.12-60.12 | The same heading: the seven arks come in out of the giant's direction, dark silhouettes against it, and settle into their wall. r02 "Seven ships inbound." | held 0 m/s | [-20,20] | [-2.1,-0.3] | [16,100.2] m | 32 m |
-| 8 | emerge | 70.12-76.52 | 60.12-66.52 | The hero ark from its sunlit hood side, about a metre away. Its squads of four drop out from under the cowl and stream across. | held 0 m/s | [-15.4,10.3] | [-2.4,1.6] | [0.6,1.3] m | 16 m |
-| 9 | line | 76.52-86.12 | 66.52-76.12 | The film's direction over the line of seven arks, every ark's squads streaming out and forming up. | held 0 m/s | [-20,20] | [-2,-1] | [9.3,18.7] m | 21.5 m |
-| 10 | standoff | 86.12-91.85 | 76.12-81.85 | Back behind our fleet, on its heading: our line in front, their line across the giant. Their hulls light up. r06 "All ships. Weapons free." Then a hard cut to black before the first shot. | held 0 m/s | [-20,20] | [-2.5,-0.7] | [7.8,27.6] m | 31.8 m |
-
-The moons scene (s07, film 49.10-59.10) is not in the VR version. All 10 scenes are inside the cone in the v2 test
-(`cone: 10/10 scenes inside`). The warp opens on black (the film's own opening), so its subject is measured from
-the moment Ardent snaps in.
-
-v1 (the first Quest build) used a different scale per scene (S 0.25-120), turned the scene to where you were looking
-at each fade, and faded through black at every cut. The user's notes replaced all of that.
+All 10 scenes pass all four checks: start framing, the +-45 deg arc, the viewer at least 0.5 m outside every hull,
+and no ship behind the planet. The closest any hull comes is 0.94 m: a neighbouring ark in the emerge close-up.
+The moons scene (s07, film 49.10-59.10) is not in the VR version.
 
 ## 4. What is reused, what is forked
 
@@ -156,7 +151,7 @@ at each fade, and faded through black at every cut. The user's notes replaced al
 - **Forked into `vr/src`:** `film5vr.js` (film5.js without the wrecks, moon close-up, shields and cockpit, which never
   appear before the battle) and `vr-main.js` (main.js's frame logic without the composer: two passes, the sky then
   the set, with the depth cleared between them, rendered for both eyes by WebXR).
-- **New:** `stage.js` (the scenes, the moons cut as an edit list, the auto-framing), `vr-audio.js` (main.js's cue
+- **New:** `stage.js` (the scenes and their places, the moons cut as an edit list), `vr-audio.js` (main.js's cue
   maths on Web Audio, sample-accurate, played through the edit with a 0.6 s crossfade at the join; the picture clock IS
   the audio clock), `vr-ui.js` (the black after the cut, captions, cards), and in `vr-main.js` the planet layer and
   the Battle Room stars.
@@ -176,7 +171,7 @@ post-processing. What was done:
   hangar 28.7k -> 14k. The giant's sphere goes from 200 to 96 segments and the moons' from 160 to 64.
 - **LOD per role:** flagships and arks use the near LOD everywhere (at one scale they are the big shapes, and the
   close scenes are a metre from them); fighters, Shards and cruisers use the far LOD (about 1 cm long at S 36).
-- **Planets:** the giant is a 96-segment sphere and each moon is 48 segments (in VR they are spheres 16-32 m away).
+- **Planets:** the giant is a 96-segment sphere and each moon is 48 segments.
 - **The Shards' tracks are baked** (`vr/src/bake.js`): the film's `W.shardHold` is a pure function of time but costs
   ~30 us per craft per call (168 craft = 3-5 ms per frame on x86, far more on the Quest). It is sampled once at 30 Hz
   per craft (4.3 MB, `data/shards.bin`, made in the box with the page's own code) and played back with Catmull-Rom /
@@ -196,21 +191,20 @@ The CPU column is the director's time per frame on the box's x86 CPU (the Quest'
 
 | Scene | Draw calls | Triangles | Director CPU (x86) |
 |---|---|---|---|
-| warp | 10-16 | 0k-36k | 0-0.5 ms |
-| passby | 20 | 36k | 0.2-0.4 ms |
-| arrivals | 28 | 79k-222k | 0.3-0.4 ms |
-| bay | 42-58 | 266k-268k | 0.4-0.7 ms |
-| fleet | 30 | 279k-280k | 0.9-1.3 ms |
+| warp | 10-16 | 0k-36k | 0.1-0.9 ms |
+| passby | 20 | 41k | 0.3-0.5 ms |
+| arrivals | 22 | 47k-190k | 0.2-0.4 ms |
+| bay | 42-58 | 266k-268k | 0.3-0.6 ms |
+| fleet | 30 | 279k-280k | 0.6-0.8 ms |
 | talk | 28 | 280k | 0.6-0.7 ms |
-| contacts | 32 | 382k-387k | 0.7-1.2 ms |
-| emerge | 26 | 384k-440k | 1.3-1.6 ms |
-| line | 24 | 445k-447k | 1.4-1.6 ms |
-| standoff | 34 | 489k | 1.5-1.8 ms |
+| contacts | 32 | 382k-387k | 0.6-1.1 ms |
+| emerge | 24 | 384k-440k | 1.2-1.6 ms |
+| line | 30 | 478k-479k | 1.2-2.1 ms |
+| standoff | 34 | 489k | 1.4-1.5 ms |
 
-v2 measures in the stills. The emerge / line / standoff director CPU is 1.3-1.8 ms; the profile's worst single
-sample is 4.4 ms at t = 88. The heaviest scene is the standoff at 0.49M triangles (both eyes), inside the ~1M
-budget, and the draw calls are 10-58. In v1 the bay was the heaviest scene at 0.50M; v1's numbers are in git
-history.
+v3 measures in the stills (both eyes). The heaviest scene is the standoff at 0.49M triangles, inside the ~1M
+budget. The director's CPU is under 2.1 ms on x86 in every still; the worst profile sample is 1.9 ms. The earlier
+versions' numbers are in git history.
 
 GPU frame time on the actual Quest 3S could not be measured here (no headset in the loop). See "unverified" below.
 
@@ -225,8 +219,10 @@ SCREEN** previews it (drag to look, Space to pause, R to restart).
 - Never run on a real Quest 3S. The frame rate, the comfort of each scale, and the readability of small dots are
   untested in the headset. The emulator checks the WebXR path, stereo views, timing, and the draw-call and triangle
   counts only.
-- The v2 framing was checked numerically and in emulator screenshots only, not in the headset: the size of the
-  tabletop scenes at one scale (the fleet at 8-9 m, the arks' wall in contacts at 16 m and more) and how dark the
-  arks read against black space.
+- The v3 staging was checked numerically and in emulator screenshots (level and with the head pitched 25 deg down),
+  not in the headset. Still to judge on the Quest:
+  - the table distances (ships 2-5 m below, the arks' wall 6.4 m away)
+  - how much the downward look (up to 40 deg in the fleet and standoff scenes) suits a seated viewer
+  - the darkness of the emerge close-up (as dark as the film's)
 - The Quest browser's audio unlock: the AudioContext is resumed inside the ENTER VR click, which is the documented
   pattern.

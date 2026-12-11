@@ -1,8 +1,8 @@
 // vr-main.js : COMMAND ROOM prologue, everything before the battle, as a WebXR cutscene for Meta Quest (3 / 3S).
 // The film's director (js/shots5.js via film5vr.js), world (js/world5.js), timeline (js/timeline.js), models, voices,
-// music and sound beds run unchanged; what changes is where YOU are. v2 (Quest feedback): one scale for the whole
-// piece, one heading (you never turn your head: every scene's subject is framed straight ahead from its first frame),
-// hard cuts, the moons scene cut, the giant and moons as near 3D spheres, the VR Battle Room's starfield
+// music and sound beds run unchanged; what changes is where YOU are. v3 (Quest feedback on v1 and v2): one scale,
+// one heading, a command table you look slightly down onto while the ships move through it, hard cuts, the moons
+// scene cut, the giant huge and far (1 km, 42 deg across) behind everything, the VR Battle Room's stars
 // (see ../DESIGN.md, js/stage.js).
 //   index.html              landing page: ENTER VR (Quest browser) or WATCH ON SCREEN (drag to look)
 //   ?t=60                   start at film time 60 s          ?scene=emerge   start at a scene
@@ -14,7 +14,7 @@ import { createSky } from './sky.js';
 import { buildFilm, SUN } from './film.js';
 import { direct, buildExtras, beginFrame, endFrame } from './film5vr.js';
 import { buildTimeline } from './timeline.js';
-import { makeStages, placeStage, autoFrame, lookDir, coneOf, CONE, XF } from './stage.js';
+import { makeStages, placeStage, coneOf, LIMITS, XF } from './stage.js';
 import { makeBody } from './bodies.js';
 import { AudioEngine } from './vr-audio.js';
 import { VRUI } from './vr-ui.js';
@@ -65,27 +65,31 @@ buildExtras(F);
   const m = new THREE.Mesh(g, F.pools.carrier.mesh.material.clone()); m.material.clipIntersection = true; m.frustumCulled = false; parent.add(m); F.cutCarrier = m;
   log(`bay slab ${keep.length / 3} of ${idx.length / 3} hull triangles`); }
 const sky = createSky(); F.bg.add(sky.group);
-// the stars: the VR Battle Room's (js/main.js there): 1800 points on a 90-140 m shell round the head, 1.6 px,
-// blue-grey 0x8899bb, no size attenuation, no tone mapping. The film's starfield, Milky Way band and scope field are hidden.
+// the stars: the VR Battle Room's (js/main.js there): 1800 points, 1.6 px, blue-grey 0x8899bb, no size attenuation,
+// no tone mapping, travelling with you. Their shell is 1.5-2.3 km here (90-140 m there) so that they sit behind the
+// giant (1 km); at either distance they are at stereo infinity. The film's starfield, Milky Way band and scope field
+// are hidden.
 const stars = (() => {
   const n = 1800, p = new Float32Array(n * 3); let seed = 20261210;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < n; i++) { const u = rnd() * 2 - 1, a = rnd() * Math.PI * 2, r = 90 + rnd() * 50, k = Math.sqrt(1 - u * u); p.set([k * Math.cos(a) * r, u * r, k * Math.sin(a) * r], i * 3); }
+  for (let i = 0; i < n; i++) { const u = rnd() * 2 - 1, a = rnd() * Math.PI * 2, r = 1500 + rnd() * 800, k = Math.sqrt(1 - u * u); p.set([k * Math.cos(a) * r, u * r, k * Math.sin(a) * r], i * 3); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
   const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: 0x8899bb, size: 1.6, sizeAttenuation: false, fog: false, toneMapped: false }));
   pts.renderOrder = -10; pts.frustumCulled = false; return pts;
 })();
 for (const o of sky.group.children) if (o !== sky.sun && o !== sky.arks) o.visible = false;
 sky.group.add(stars);
-// the giant and its moons as near 3D spheres (drawn in the sky pass, before the ships): each sits in its true
-// direction but at a few tens of metres (stereo depth) and bigger: the giant system is seen through an angular zoom ZG
-// about the giant's centre (directions away from it and every apparent size x ZG; the moons another x KM), so some
-// moons fall outside the forward view. The film's own giant (at 4e5 units) and its fg moons are hidden.
-const ZG = +(Q.get('vr_pz') || 1.8), KM = +(Q.get('vr_km') || 2.0);
+// the giant and its moons: real spheres with the film's planet / moon shaders and light, drawn in the sky pass
+// behind every ship, huge and far: the giant 1 km away and 42 deg across (the film's is 13 deg), the moons 700 m away.
+// The giant system is seen through an angular zoom ZG about the giant's centre (every direction away from it and
+// every apparent size x ZG), so the moons sit well out beside it and some fall outside the forward view. The film's
+// own giant (4e5 units away) and its fg moons are hidden.
+const DG = +(Q.get('vr_gd') || 1000), DM = +(Q.get('vr_md') || 700), GDEG = +(Q.get('vr_gdeg') || 42), KM = +(Q.get('vr_km') || 1);
 const PL = new THREE.Group(); F.bg.add(PL);
 const giantP = makeBody('saturn', 1, SUN, { seg: 96, amb: 0.003 }); giantP.userData.u.uExp.value = 0.5; PL.add(giantP);
 const moonP = [0, 1, 2, 3].map(() => { const b = makeBody('moon', 1, SUN, { seg: 48, amb: 0.01 }); PL.add(b); return b; });
 const RHO_G = Math.atan(F.giant.userData.R / F.giant.position.length());   // the film giant's angular radius (6.5 deg)
+const ZG = (GDEG / 2) * Math.PI / 180 / RHO_G;
 F.giant.visible = false;
 F.glowL.n = Math.min(F.glowL.n, 4000);   // glow sprite cap
 // world-size sprites under a scaled viewer: the film's sprite / bolt shaders mix world sizes with view-space depth;
@@ -166,11 +170,11 @@ function pose(T) {
 // the scene's subject: the posed instances of its ship pools (centre, nose and tail of each), from the director itself
 const POOL_ROLE = { carrier: 'carrier', cruiser: 'cruiser', fighter: 'fighter', ark: 'ark', shard: 'arksfighter' };
 const _m4 = new THREE.Matrix4(), _p = new THREE.Vector3(), _sc = new THREE.Vector3(), XA = new THREE.Vector3(1, 0, 0);
-function subjectPts(stage, T) {
+function subjectPts(spec, T) {
   const out = [], W = F.W;
   const anchor = (k) => (k === 'ardent' ? (W.carrier(0, T, null).p || W.C[0].p) : W.ARK[W.HERO].hold);
-  if (stage.subj.ardentHull) { const c = W.carrier(0, T, null), p = (c.p || W.C[0].p).clone(), ax = XA.clone().applyQuaternion(c.q || W.C[0].q); out.push(p, p.clone().addScaledVector(ax, W.Lc / 2), p.clone().addScaledVector(ax, -W.Lc / 2)); }
-  for (const [pool, o] of Object.entries(stage.subj)) {
+  if (spec.ardentHull) { const c = W.carrier(0, T, null), p = (c.p || W.C[0].p).clone(), ax = XA.clone().applyQuaternion(c.q || W.C[0].q); out.push(p, p.clone().addScaledVector(ax, W.Lc / 2), p.clone().addScaledVector(ax, -W.Lc / 2)); }
+  for (const [pool, o] of Object.entries(spec)) {
     if (pool === 'ardentHull') continue;
     const P = F.pools[pool], arr = P.mesh.instanceMatrix.array, len0 = F.S[POOL_ROLE[pool]].len, A = o.near ? anchor(o.near) : null;
     for (let i = 0; i < P.count; i++) {
@@ -183,53 +187,76 @@ function subjectPts(stage, T) {
   return out;
 }
 const sampleTimes = (s, n) => Array.from({ length: n }, (_, k) => s.from + 0.03 + (s.to - s.from - 0.06) * k / (n - 1));
-// frame each scene once at load (stage.js autoFrame): straight-ahead direction, glide, closest fit in the cone
-function frameStage(s) {
-  const samples = []; let cam0 = null;
-  for (const T of sampleTimes(s, 12)) {
-    const { st } = pose(T);
-    if (!cam0) cam0 = { pos: st.cam.pos.clone(), look: st.cam.look.clone() };
-    const pts = subjectPts(s, T); if (pts.length) samples.push({ T, pts });
-  }
-  const f = lookDir(s, F.W, cam0, s.from + 0.03);
-  const v = new THREE.Vector3();
-  if (s.track && samples.length > 1) {
-    const a = samples[0], b = samples[samples.length - 1];
-    const c = (sm) => (s.track === 'ardent' ? (F.W.carrier(0, sm.T, null).p || F.W.C[0].p).clone() : sm.pts.reduce((m, p) => m.add(p), new THREE.Vector3()).multiplyScalar(1 / sm.pts.length));
-    v.copy(c(b).sub(c(a))).multiplyScalar(1 / (b.T - a.T));
-    const vmax = CONE.vMax * s.S; if (v.length() > vmax) v.setLength(vmax);
-  }
-  s.frame = autoFrame(samples, f, v, s.from, s.S) || { e0: cam0.pos.clone(), f, v, from: s.from };
-  // the giant layer sits just beyond the scene's farthest subject (16-32 m), the moons a little nearer
-  let far = 0; for (const sm of samples) { const e = placeStage(s, sm.T).eye; for (const p of sm.pts) far = Math.max(far, p.distanceTo(e) / s.S); }
-  s.dG = THREE.MathUtils.clamp(far * 1.15, 16, 32); s.dM = Math.max(12, s.dG * 0.72);
+// the box test's checks for one scene (tools/test-vr.mjs phase 'checks'), at n moments:
+//  start:  the scene's subject (stage.core) at its first moment: |az| <= 25 deg, never above eye level (+5 deg)
+//  arc:    the subject over the whole scene: |az| <= 45 deg (moving action), never above eye level
+//  clip:   the viewer's eye is >= 0.5 m outside every hull's bounding box (every posed ship and Ardent) all the time
+//  planet: no ship is behind the giant's or a moon's surface (the planets are drawn behind the ships)
+const _inv = new THREE.Matrix4(), _lp = new THREE.Vector3(), _cp = new THREE.Vector3(), _one = new THREE.Vector3();
+function hullDist(eye, m4, box) { _inv.copy(m4).invert(); _lp.copy(eye).applyMatrix4(_inv); box.clampPoint(_lp, _cp); _cp.applyMatrix4(m4); return _cp.distanceTo(eye); }
+function rayHits(dir, dist, c, R) {   // metres, from the eye: is a point at dist along dir behind the sphere's near surface?
+  const b = dir.dot(c), q = c.lengthSq() - R * R, disc = b * b - q;
+  if (disc <= 0) return false;
+  const t0 = b - Math.sqrt(disc); return t0 > 0 && dist > t0;
 }
-// the subject in the cone over a scene (tests): az / el in degrees, distance in metres, glide speed in m/s
-function coneReport(s, n = 15) {
-  const rows = [];
+function sceneChecks(s, n = 60) {
+  const P = placeStage(s, F.W), S = s.S, W = F.W;
+  const res = { id: s.id, eye: P.eye.toArray().map((x) => +x.toFixed(1)), start: null, arc: { az: [999, -999], el: [999, -999] }, dist: [1e9, 0], clip: { m: 1e9 }, planet: { bad: 0, n: 0 } };
+  const mm = (a, f) => +f(...a).toFixed(1);
   for (const T of sampleTimes(s, n)) {
-    pose(T); const P = placeStage(s, T), pts = subjectPts(s, T);
-    if (!pts.length) { rows.push({ T: +T.toFixed(2), n: 0 }); continue; }
-    const c = pts.map((p) => coneOf(p, P.eye, P.front, s.S));
-    const mm = (k, f) => +f(...c.map((x) => x[k])).toFixed(1);
-    rows.push({ T: +T.toFixed(2), n: pts.length / 3, az: [mm('az', Math.min), mm('az', Math.max)], el: [mm('el', Math.min), mm('el', Math.max)], m: [mm('m', Math.min), mm('m', Math.max)] });
+    pose(T);
+    const core = subjectPts(s.core, T).map((p) => coneOf(p, P.eye, P.front, S));
+    if (core.length) {
+      const az = core.map((c) => c.az), el = core.map((c) => c.el), m = core.map((c) => c.m);
+      if (!res.start) res.start = { T: +T.toFixed(2), az: [mm(az, Math.min), mm(az, Math.max)], el: [mm(el, Math.min), mm(el, Math.max)], m: [+Math.min(...m).toFixed(2), +Math.max(...m).toFixed(2)] };
+      res.arc.az = [Math.min(res.arc.az[0], mm(az, Math.min)), Math.max(res.arc.az[1], mm(az, Math.max))];
+      res.arc.el = [Math.min(res.arc.el[0], mm(el, Math.min)), Math.max(res.arc.el[1], mm(el, Math.max))];
+      res.dist = [Math.min(res.dist[0], Math.min(...m)), Math.max(res.dist[1], Math.max(...m))];
+    }
+    // clip: every posed ship, plus Ardent from the world (the bay shot draws it outside the pools)
+    for (const [pool, PP] of Object.entries(F.pools)) {
+      const g = PP.mesh.geometry; if (!g.boundingBox) g.computeBoundingBox();
+      const arr = PP.mesh.instanceMatrix.array;
+      for (let i = 0; i < PP.count; i++) { _m4.fromArray(arr, i * 16); const d = hullDist(P.eye, _m4, g.boundingBox) / S; if (d < res.clip.m) res.clip = { m: +d.toFixed(2), what: pool, T: +T.toFixed(2) }; }
+    }
+    { const c = W.carrier(0, T, null), g = F.S.carrier.geoHi || F.S.carrier.geo; if (!g.boundingBox) g.computeBoundingBox();
+      _m4.compose(c.p || W.C[0].p, c.q || W.C[0].q, _one.setScalar(W.Lc / F.S.carrier.len));
+      const d = hullDist(P.eye, _m4, g.boundingBox) / S; if (d < res.clip.m) res.clip = { m: +d.toFixed(2), what: 'Ardent', T: +T.toFixed(2) }; }
+    // planet: rays from the eye to every posed ship against the giant and moon spheres (metres, eye-centred)
+    planets(P.eye, s, T);
+    const spheres = [[giantP.position.clone(), giantP.scale.x], ...moonP.filter((m) => m.visible).map((m) => [m.position.clone(), m.scale.x])];
+    for (const PP of Object.values(F.pools)) {
+      const arr = PP.mesh.instanceMatrix.array;
+      for (let i = 0; i < PP.count; i++) {
+        _p.set(arr[i * 16 + 12], arr[i * 16 + 13], arr[i * 16 + 14]).sub(P.eye).multiplyScalar(1 / S);
+        const dist = _p.length(), dir = _p.clone().normalize(); res.planet.n++;
+        for (const [c, R] of spheres) if (rayHits(dir, dist, c, R)) { res.planet.bad++; res.planet.worst = { T: +T.toFixed(2), dist: +dist.toFixed(1) }; }
+      }
+    }
   }
-  const ok = rows.filter((r) => r.n);
-  const ext = (k, i, f) => f(...ok.map((r) => r[k][i]));
-  return { id: s.id, speed: +(s.frame.v.length() / s.S).toFixed(3), dG: +s.dG.toFixed(1), start: ok[0], az: [ext('az', 0, Math.min), ext('az', 1, Math.max)], el: [ext('el', 0, Math.min), ext('el', 1, Math.max)], m: [ext('m', 0, Math.min), ext('m', 1, Math.max)], rows };
+  res.dist = res.dist.map((x) => +x.toFixed(2));
+  const L = LIMITS;
+  res.ok = {
+    start: !!res.start && Math.abs(res.start.az[0]) <= L.startAz && Math.abs(res.start.az[1]) <= L.startAz && res.start.el[1] <= L.elUp,
+    arc: Math.abs(res.arc.az[0]) <= L.arcAz && Math.abs(res.arc.az[1]) <= L.arcAz && res.arc.el[1] <= L.elUp,
+    clip: res.clip.m >= L.clip,
+    planet: res.planet.bad === 0,
+  };
+  return res;
 }
+
 // the giant and moons layer (PL above), for the eye at `eye` (world units)
 const _g = new THREE.Vector3(), _d = new THREE.Vector3(), _ax = new THREE.Vector3();
 function planets(eye, stage, T) {
   const on = !!F.sets.lantern.bg?.visible;
   F.giant.updateWorldMatrix(true, false); F.giant.getWorldPosition(_g).normalize();
-  giantP.userData.u.uT.value = T; giantP.visible = on; giantP.position.copy(_g).multiplyScalar(stage.dG); giantP.scale.setScalar(stage.dG * Math.tan(RHO_G * ZG)); F.giant.getWorldQuaternion(giantP.quaternion);
+  giantP.userData.u.uT.value = T; giantP.visible = on; giantP.position.copy(_g).multiplyScalar(DG); giantP.scale.setScalar(DG * Math.tan(RHO_G * ZG)); F.giant.getWorldQuaternion(giantP.quaternion);
   F.moonArks.forEach((m, i) => {
     const P = moonP[i]; P.visible = on && m.visible; m.visible = false; if (!P.visible) return;
     _d.copy(m.position).sub(eye); const dist = _d.length(); _d.normalize();
     const ang = Math.asin(Math.min(1, m.scale.x / dist)), th = Math.acos(THREE.MathUtils.clamp(_g.dot(_d), -1, 1));
     _ax.crossVectors(_g, _d); if (_ax.lengthSq() > 1e-12) _d.copy(_g).applyAxisAngle(_ax.normalize(), Math.min(Math.PI * 0.9, th * ZG));
-    P.position.copy(_d).multiplyScalar(stage.dM); P.scale.setScalar(stage.dM * Math.tan(Math.min(1.2, ang * ZG * KM))); P.quaternion.copy(m.quaternion);
+    P.position.copy(_d).multiplyScalar(DM); P.scale.setScalar(DM * Math.tan(Math.min(1.2, ang * ZG * KM))); P.quaternion.copy(m.quaternion);
     P.userData.u.uExp.value = m.userData.u.uExp.value; P.userData.u.uT.value = m.userData.u.uT.value;
   });
 }
@@ -246,7 +273,7 @@ function frame(t, dt) {   // t: film time
   F.sun.position.copy(st.sunLight || SUN).multiplyScalar(100); F.sun.target.position.set(0, 0, 0); F.sun.target.updateMatrixWorld();
   if (F.sun.userData.i0 === undefined) F.sun.userData.i0 = F.sun.intensity; F.sun.intensity = F.sun.userData.i0 * (st.sunK ?? 1);
   // the viewer: one scale, one heading (each scene's straight-ahead is put where you faced when it started)
-  const P = placeStage(stage, T), S = stage.S;
+  const P = placeStage(stage, F.W), S = stage.S;
   const yaw = Math.atan2(-P.front.x, -P.front.z) - yawAt;
   rig.quaternion.setFromAxisAngle(_v.set(0, 1, 0), yaw); rig.scale.setScalar(S);
   rig.position.copy(P.eye).sub(_v.copy(seat).multiplyScalar(S).applyQuaternion(rig.quaternion));
@@ -382,9 +409,15 @@ if (Q.get('autoplay') === '1') { play(); }
 window.__vr = {
   stages: STG.list.map((s) => ({ id: s.id, title: s.title, from: +s.from.toFixed(3), to: +s.to.toFixed(3), vFrom: +STG.vr(s.from).toFixed(3), vTo: +STG.vr(s.to).toFixed(3), S: s.S, lod: s.lod })),
   edl: STG.edl.map((e) => ({ ...e, f1: Number.isFinite(e.f1) ? e.f1 : null })), cut: STG.cut, endV: STG.endV,
-  frames: () => STG.list.map((s) => ({ id: s.id, e0: s.frame.e0.toArray().map((x) => +x.toFixed(1)), f: s.frame.f.toArray().map((x) => +x.toFixed(3)), v: s.frame.v.toArray().map((x) => +x.toFixed(2)), dG: +s.dG.toFixed(1), dM: +s.dM.toFixed(1) })),
-  cone: () => STG.list.map((s) => coneReport(s)),
+  places: () => STG.list.map((s) => { const P = placeStage(s, F.W); return { id: s.id, eye: P.eye.toArray().map((x) => +x.toFixed(1)), front: P.front.toArray().map((x) => +x.toFixed(3)) }; }),
+  checks: (n = 60) => STG.list.map((s) => sceneChecks(s, n)),
   schedule: () => audio.schedule(),
+  // world dump for staging work: per scene, n moments: the film camera, Ardent, and every posed ship (pool instances)
+  probe: (n = 24, ids = null) => { const r = (v) => v.map((x) => +x.toFixed(1)); return STG.list.filter((s) => !ids || ids.includes(s.id)).map((s) => ({ id: s.id, from: s.from, to: s.to, t: sampleTimes(s, n).map((T) => {
+    const { st } = pose(T), c = F.W.carrier(0, T, null), o = { T: +T.toFixed(2), cam: [r(st.cam.pos.toArray()), r(st.cam.look.toArray())], ardent: r((c.p || F.W.C[0].p).toArray()), aq: (c.q || F.W.C[0].q).toArray().map((x) => +x.toFixed(4)) };
+    for (const pool of ['carrier', 'fighter', 'ark', 'shard']) { const P = F.pools[pool], arr = P.mesh.instanceMatrix.array, len0 = F.S[POOL_ROLE[pool]].len; o[pool] = [];
+      for (let i = 0; i < P.count; i++) { _m4.fromArray(arr, i * 16); _m4.decompose(_p, _q, _sc); const ax = XA.clone().applyQuaternion(_q); o[pool].push([...r(_p.toArray()), +(_sc.y * len0).toFixed(2), +(_sc.x / _sc.y).toFixed(2), ...ax.toArray().map((x) => +x.toFixed(3))]); } }
+    return o; }) })); },
   end: STG.end, hold: (t) => { hold = t; }, release: () => { hold = null; },
   state: () => ({ mode, t: filmTime(), vt: audio.now(), stage: STG.at(Math.min(filmTime(), STG.end - 1e-3)).id, info: lastStageInfo, audio: audio.state, ctx: audio.ctx.state }),
   stats: () => Object.fromEntries(Object.entries(stats).map(([k, s]) => [k, { frames: s.n, avgCalls: +(s.calls / s.n).toFixed(1), maxCalls: s.maxCalls, avgTris: Math.round(s.tris / s.n), maxTris: s.maxTris, avgCpuMs: +(s.cpu / s.n).toFixed(2), maxCpuMs: +s.maxCpu.toFixed(2), maxGlows: s.glows, maxSprites: s.sprites }])),
@@ -409,10 +442,6 @@ pose(0);   // builds the film's world (F.W)
     const buf = await (await fetch('data/shards.bin')).arrayBuffer();
     installShardBake(W, { ...meta, data: new Float32Array(buf) }); log(`shard bake: ${meta.meta.length} craft, ${(buf.byteLength / 1e6).toFixed(1)} MB`);
   } catch (e) { log('shard bake not used: ' + (e.message || e)); } }
-// frame every scene (stage.js autoFrame) from the posed world
-status('Framing scenes...');
-for (const s of STG.list) frameStage(s);
-log('framed: ' + STG.list.map((s) => `${s.id} ${(s.frame.v.length() / s.S).toFixed(2)} m/s dG ${s.dG.toFixed(0)} m`).join('; '));
 // warm-up: one frame of every scene so the shader programs are compiled before playback
 status('Preparing scenes...');
 for (const s of STG.list) frame(Math.min(s.to - 0.05, s.from + 0.5), 0.016);
