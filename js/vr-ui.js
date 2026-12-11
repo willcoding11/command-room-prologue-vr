@@ -22,7 +22,7 @@ export class VRUI {
     camera.add(this.fade);
     // lazy-follow group: at the head, turning after it slowly
     this.hud = new THREE.Group(); rig.add(this.hud); this.hudYaw = null;
-    this.sub = card(1.1, 0.2); this.sub.m.position.set(0, -0.42, -1.6); this.sub.m.rotation.x = 0.2; this.hud.add(this.sub.m);
+    this.sub = card(1.1, 0.2); this.sub.m.position.set(0, -0.62, -1.6); this.sub.m.rotation.x = 0.35; this.hud.add(this.sub.m);
     this.msg = card(1.0, 0.36); this.msg.m.position.set(0, 0, -1.5); this.hud.add(this.msg.m);
     // the look-here glow (head-locked but at the edge of view, soft)
     const gc = document.createElement('canvas'); gc.width = gc.height = 128; const gg = gc.getContext('2d');

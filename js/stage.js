@@ -23,12 +23,12 @@ export function makeStages(TL) {
     { id: 'warp', title: 's01 warp', from: 0, to: st('passby'), S: Q('vr_s1', 2), lod: 'hi', focus: 'ardent' },
     { id: 'passby', title: 's02 passby', from: st('passby'), to: st('arrivals'), S: Q('vr_s2', 1.5), lod: 'hi', focus: 'dir' },
     { id: 'arrivals', title: 's04 arrivals', from: st('arrivals'), to: st('deploy'), S: Q('vr_s4', 60), lod: 'lo', focus: 'dir' },
-    { id: 'bay', title: 's05 deploy: the bay', from: st('deploy'), to: st('deploy') + 7.5, S: Q('vr_s5a', 0.25), lod: 'hi', focus: 'dir' },
+    { id: 'bay', title: 's05 deploy: the bay', from: st('deploy'), to: st('deploy') + 7.5, S: Q('vr_s5a', 0.25), lod: { carrier: 'hi', fighter: 'hi', other: 'lo' }, focus: 'dir' },
     { id: 'fleet', title: 's05 deploy: the fleet forms up', from: st('deploy') + 7.5, to: st('talk'), S: Q('vr_s5b', 50), lod: 'lo', focus: 'dir' },
     { id: 'talk', title: 's06 "All ships accounted for."', from: st('talk'), to: st('moons'), S: Q('vr_s6', 40), lod: 'lo', focus: 'dir' },
     { id: 'moons', title: 's07 the moons', from: st('moons'), to: st('contacts'), S: Q('vr_s7', 40), lod: 'lo', focus: 'dir' },
     { id: 'contacts', title: 's08 "Seven ships inbound."', from: st('contacts'), to: st('emerge'), S: Q('vr_s8', 60), lod: 'lo', focus: 'pt' },
-    { id: 'emerge', title: 's08e emerge: under the cowl', from: st('emerge'), to: st('emerge') + 6.4, S: Q('vr_s9a', 1.2), lod: 'hi', focus: 'dir' },
+    { id: 'emerge', title: 's08e emerge: under the cowl', from: st('emerge'), to: st('emerge') + 6.4, S: Q('vr_s9a', 1.2), lod: { ark: 'hi', shard: 'hi', other: 'lo' }, focus: 'dir' },
     { id: 'line', title: 's08e emerge: the squads form', from: st('emerge') + 6.4, to: st('standoff'), S: Q('vr_s9b', 60), lod: 'lo', focus: 'pt' },
     { id: 'standoff', title: 's11 standoff + "All ships. Weapons free."', from: st('standoff'), to: B + END_CUT, S: Q('vr_s11', 120), lod: 'lo', focus: 'pt' },
   ];
@@ -82,13 +82,15 @@ export function placeStage(s, T, F, W, TL) {
       const A = posC(0, s.from), gh = hor(new THREE.Vector3(0.86, -0.08, 0.5));
       return { eye: A.clone().addScaledVector(gh, 2500).add(V(0, 80, 0)), front: gh };
     }
-    case 'contacts': {   // just above the front of our line: the arks come straight at you out of the dark
-      const A = posC(0, s.from);
-      return { eye: A.clone().addScaledVector(f, Q('vr_c8f', 50)).addScaledVector(R4, -Q('vr_c8s', 40)).add(V(0, Q('vr_c8u', 70), 0)), front: f.clone() };
+    case 'contacts': {   // out beside the arks' approach corridor, ahead of our line: they come in from the dark past
+      // the giant, huge and slow, and settle into their wall seen three-quarter on (head-on they are slivers)
+      const A = posC(0, s.from), hc = V(0, 0, 0); W.ARK.forEach((a) => hc.add(a.hold)); hc.multiplyScalar(1 / W.ARK.length);
+      const eye = A.clone().addScaledVector(f, Q('vr_c8f', 260)).addScaledVector(R4, -Q('vr_c8s', 330)).add(V(0, Q('vr_c8u', 40), 0));
+      return { eye, front: hor(hc.clone().addScaledVector(f, Q('vr_c8l', 900)).sub(eye)), pt: hc };
     }
     case 'emerge': {   // beside the hero ark's near hood (the film's close), 5 m off at this scale
       const AK = W.ARK[W.HERO], loc = (x, y, z) => V(x, y, z).applyQuaternion(W.ARK_FACE).add(AK.hold);
-      const eye = loc(Q('vr_e9x', -0.3), Q('vr_e9y', 1.2), Q('vr_e9z', 9.0)), tgt = loc(1.5, 0.1, 3.5);
+      const eye = loc(Q('vr_e9x', -0.3), Q('vr_e9y', 1.3), Q('vr_e9z', 11.0)), tgt = loc(1.5, 0.1, 3.5);
       return { eye, front: hor(tgt.sub(eye)) };
     }
     case 'line': {   // behind and above the line of arks (the film's wide), half its distance; a slow glide back

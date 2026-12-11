@@ -80,12 +80,12 @@ eye positions are computed in `vr/src/stage.js` from the same world data the fil
 | 1 | warp | 0.00-8.10 | black + s01 warp1: locked-off, then pans after Ardent | You stand where the film's camera stands, 81 u (40 m at this scale) off Ardent's rest point, facing the film's opening view. The light streak comes in from your left and snaps into Ardent; you turn your head to follow it (the film's pan). Fade up from black over the film's 0.4 s. | 2 | hi |
 | 2 | passby | 8.10-16.60 | s02: fixed camera turning with the passing ship, the giant + moons revealed where the pan ends | Fixed at the film camera's position beside the ship's line. Ardent cruises past with all drives burning; the gas giant and its moons wait where the film's pan ends (the film turns the sky for this shot, and so does VR). Front = between the ship and the giant. | 1.5 | hi |
 | 3 | arrivals | 16.60-25.60 | s04: high behind Ardent on its line to the giant, slow push | Tabletop: high behind Ardent at 3/4 of the film's distance, with the giant ahead. The four flagships warp in on both flanks, their streaks starting behind you. A straight glide at a constant 0.15 m/s. | 60 | lo |
-| 4 | bay | 25.60-33.10 | s05 deploy 0-7.5: under the belly looking up into the bay | "Giant ship" scale: you hang under Ardent's belly, looking up into the bay. The doors open, and the fighters drop row by row (0.6 s apart), drift, and ignite past you. Held still (the film's small pull-back is dropped). | 0.25 | hi |
+| 4 | bay | 25.60-33.10 | s05 deploy 0-7.5: under the belly looking up into the bay | "Giant ship" scale: you hang under Ardent's belly, looking up into the bay. The doors open, and the fighters drop row by row (0.6 s apart), drift, and ignite past you. Held still (the film's small pull-back is dropped). | 0.25 | carrier + fighters hi, rest lo |
 | 5 | fleet | 33.10-42.10 | s05 deploy wide 7.5-16.5: high behind the fleet, pulling back | Tabletop diorama: the whole fleet (5 carriers, 120 fighters forming blocks) on a 5 m "table" below and ahead. A slow straight glide back and up (0.2 m/s) as the blocks settle. | 50 | lo |
 | 6 | talk | 42.10-49.10 | s06: low behind the fleet, long lens at the giant; r01 "All ships accounted for." | Low behind the fleet, on the film camera's line of sight, 200 u closer (the long lens becomes standing closer). The ships are dark shapes against the giant, which fills its true 13 degrees. The radio line plays centred. | 40 | lo |
 | 7 | moons | 49.10-59.10 | s07: slow pan across the giant and its moons, ominous drone | Out ahead of the fleet (the film's position), held still. The film's pan becomes your own look across the giant and the four moons, and the cue glow follows the film's pan if you wander. | 40 | lo |
-| 8 | contacts | 59.10-70.10 | s08: long lens down the approach; r02 "Seven ships inbound." | Just above the front of our line (50 u ahead of Ardent, 70 up). The seven arks come straight at you out of the dark from 9,000 u away and settle into a wall about 10 m off: the heavy approach is felt as real looming, not zoom. | 60 | lo |
-| 9 | emerge | 70.10-76.50 | s08e close (r9): beside the hero ark's hood; squads of 4 drop out under the cowl | "Giant ship" scale: 5 m from the hero ark's near hood, which is a 22 m wall of hull. The orange spill under the lip, and the squads of four dropping out from under it, lining up into wedges and flying off to your right. | 1.2 | hi |
+| 8 | contacts | 59.10-70.10 | s08: long lens down the approach; r02 "Seven ships inbound." | Out beside the arks' approach corridor, ahead of our line (260 u ahead of Ardent, 330 u to the side, 40 up). The seven arks come in out of the dark past the giant, huge and slow, and settle into their wall seen three-quarter on (head-on they were slivers). The look cue points at the wall's centre. | 60 | lo |
+| 9 | emerge | 70.10-76.50 | s08e close (r9): beside the hero ark's hood; squads of 4 drop out under the cowl | "Giant ship" scale: 11 u (about 9 m) from the hero ark's near hood, which is a 22 m wall of hull. The orange spill under the lip, and the squads of four dropping out from under it, lining up into wedges and flying off to your right. | 1.2 | ark + Shards hi, rest lo |
 | 10 | line | 76.50-86.10 | s08e wide (r9): behind and above the line, slow pull-back | Tabletop: behind and above the line of seven arks at half the film's distance, every ark's squads streaming out and building blocks. A slow straight glide back (0.12 m/s). | 60 | lo |
 | 11 | standoff | 86.10-91.85 | s11 standoff (4 s) + the battle's first 1.75 s: their line lights up, r06 "All ships. Weapons free." | Side-on to both lines, with the gap between them across the table (65% of the film's distance) and the same slow creep. The standoff is held through the battle's "wake" (the arks' amber hull glow and the Shards stirring), then a 0.12 s cut to black just before the first shot. r06 finishes in the black. | 120 | lo |
 
@@ -116,6 +116,15 @@ post-processing. What was done:
 - **No shadow maps** (the film used them for three hero shots).
 - **LOD:** carrier 69k -> 16k / 2.5k tris, cruiser 53k -> 5k / 0.9k, fighter 25k -> 1.2k / 0.3k, ark 10.9k -> 6k / 1.5k,
   hangar 28.7k -> 14k. The giant's sphere goes from 200 to 96 segments and the moons' from 160 to 64.
+- **LOD per role, per scene:** the close scenes take the near LOD only for the roles they are close to (the bay:
+  carrier and fighters; emerge: the ark and the Shards); everything else stays on the far LOD.
+- **The Shards' tracks are baked** (`vr/src/bake.js`): the film's `W.shardHold` is a pure function of time but costs
+  ~30 us per craft per call (168 craft = 3-5 ms per frame on x86, far more on the Quest). It is sampled once at 30 Hz
+  per craft (4.3 MB, `data/shards.bin`, made in the box with the page's own code) and played back with Catmull-Rom /
+  slerp; the release, parked and squad state are still computed exactly. The bake is keyed by the timeline, so a
+  stale bake is ignored and the live code runs instead.
+- **Fighter hold:** past the battle's start (the 1.75 s the standoff runs on), our fighters' poses are held at the
+  battle's start, since the battle flight code (1.9 ms per frame) moves nothing visible before the cut.
 - **Instancing** (the film's ship pools, one draw per role). The sprite FX pools are capped (fire 6k, bolts 3k,
   smoke 600) and the glow sprites at 4k.
 - **The bay:** the film builds each of the 4 door plates as a whole clipped carrier. In VR they are cut from a
@@ -126,7 +135,24 @@ post-processing. What was done:
 Measured in ForemanBox (headless Chrome + IWER emulating a Quest 3 in stereo; both eyes counted; `renderer.info`).
 The CPU column is the director's time per frame on the box's x86 CPU (the Quest's CPU is roughly 3-4x slower):
 
-PERF_TABLE
+| Scene | Draw calls | Triangles | Director CPU (x86) |
+|---|---|---|---|
+| warp | 16-22 | 18k-70k | 0.1-0.6 ms |
+| passby | 32 | 111k | 0.3 ms |
+| arrivals | 34 | 87k-122k | 0.3-0.7 ms |
+| bay | 48-64 | 500k-501k | 0.6-1.2 ms |
+| fleet | 36 | 205k-206k | 0.8-1.2 ms |
+| talk | 34 | 179k | 0.6-1 ms |
+| moons | 34 | 178k | 0.5-0.7 ms |
+| contacts | 38 | 218k-224k | 0.7-1.1 ms |
+| emerge | 30 | 361k-539k | 1.5-1.7 ms |
+| line | 30 | 265k-267k | 1.6-1.8 ms |
+| standoff | 40 | 326k | 1.6-1.8 ms |
+
+Before the Shard bake and the fighter hold, emerge / line / standoff cost 3-8 ms of director CPU (shardHold alone
+3.4-5 ms); after them, at most 1.8 ms in the stills (3.0 ms worst single profile sample at t = 88). Profile at
+t = 72 (emerge): shardHold 0.30 ms, shardPose 0.40, fighterPose 0.23, formPose 0.17. Emerge was 0.8-1.0M triangles
+before per-role LOD and is now 0.36-0.54M; the bay is the heaviest scene at 0.50M, inside the ~1M budget.
 
 GPU frame time on the actual Quest 3S could not be measured here (no headset in the loop). See "unverified" below.
 

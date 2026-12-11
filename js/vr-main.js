@@ -16,6 +16,7 @@ import { makeStages, placeStage, FADE_OUT, FADE_IN } from './stage.js';
 import { AudioEngine } from './vr-audio.js';
 import { VRUI } from './vr-ui.js';
 import { makeBay, BAY } from './bay5.js';
+import { bakeShards, installShardBake, bakeKey } from './bake.js';
 
 const Q = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
@@ -118,7 +119,8 @@ let curStage = null, lastStageInfo = null;
 const stats = {};
 function setLOD(lod) {
   for (const [pool, role] of [['carrier', 'carrier'], ['cruiser', 'cruiser'], ['fighter', 'fighter'], ['ark', 'ark'], ['shard', 'arksfighter']]) {
-    const S = F.S[role], g = lod === 'lo' ? S.geoLo : S.geoHi; if (g && F.pools[pool].mesh.geometry !== g) F.pools[pool].mesh.geometry = g;
+    const l = typeof lod === 'string' ? lod : lod[pool] || lod.other || 'lo';   // a stage may set one LOD or one per pool
+    const S = F.S[role], g = l === 'lo' ? S.geoLo : S.geoHi; if (g && F.pools[pool].mesh.geometry !== g) F.pools[pool].mesh.geometry = g;
   }
 }
 function headYaw() { _e.setFromQuaternion(camera.quaternion, 'YXZ'); return _e.y; }
@@ -298,12 +300,27 @@ window.__vr = {
   resetStats: () => { for (const k in stats) delete stats[k]; },
   cues: () => audio.list().map((c) => ({ file: c.file, t0: +c.t0.toFixed(3), t1: +c.t1.toFixed(3), vol: c.vol, voice: !!c.voice, oneShot: !!c.oneShot, duck: !!c.duck })),
   lines: () => LINES.map((l) => ({ id: l.id, start: l.start, len: l.len, text: l.text })),
-  play, togglePause, restart, renderer,
+  play, togglePause, restart, renderer, F,
+  bake: () => { const W = F.W, orig = W.shardHold.orig || W.shardHold, cur = W.shardHold; W.shardHold = orig; const B = bakeShards(W, STG.end); W.shardHold = cur;
+    const u8 = new Uint8Array(B.data.buffer); let bin = ''; for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+    return { meta: { key: B.key, hz: B.hz, nf: B.nf, meta: B.meta }, b64: btoa(bin) }; },
 };
 // warm-up: one frame of every scene so the shader programs are compiled before playback
 status('Preparing scenes...');
 for (const s of STG.list) frame(Math.min(s.to - 0.05, s.from + 0.5), 0.016);
 curStage = null; for (const k in stats) delete stats[k];
+// VR-only world overrides (the film's 2D renders are untouched):
+//  - our fighters hold their pre-battle pose through the battle's first 1.75 s (in the film the battle shot flies
+//    them by hand; world5's melee blend would start drifting them out of their blocks before the cut)
+{ const W = F.W, fp = W.fighterPose; W.fighterPose = (f, T) => fp(f, Math.min(T, W.tB - 1e-3)); }
+//  - the Shards' emerge tracks from the offline bake (bake.js), if it matches this timeline
+{ const W = F.W;
+  try {
+    const meta = await (await fetch('data/shards.json')).json();
+    if (meta.key !== bakeKey(W, STG.end)) throw new Error('stale bake (timeline changed)');
+    const buf = await (await fetch('data/shards.bin')).arrayBuffer();
+    installShardBake(W, { ...meta, data: new Float32Array(buf) }); log(`shard bake: ${meta.meta.length} craft, ${(buf.byteLength / 1e6).toFixed(1)} MB`);
+  } catch (e) { log('shard bake not used: ' + (e.message || e)); } }
 status('');
 document.body.classList.add('ready');
 log('ready');
