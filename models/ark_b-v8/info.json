@@ -1,0 +1,29 @@
+{
+ "design": "designs/ark/b-v8.py",
+ "meta": {
+  "name": "b-v8",
+  "class": "ark",
+  "parent": "ark/b-v7",
+  "notes": "Spindle v8 (2026-12-09, critic round 2 / the user sketch): the launch cowls are crescent hoods: in section a thick dark crescent lying on the upper shoulder (merging into the hull at the top, thickest over the shoulder, a rounded lip at the open lower edge standing off the hull so the bay glow shows in a visible gap); along the ship the hood swells in from the aft end and curves down onto the hull at its forward tip (no square end caps, no bright end walls); the lower edge rises a little toward the tip. Else as v7: Spindle v7 (2026-12-09, user: hull read code-made): real surface detail in the fleet language: layered raised armour plates over every facet, machinery greeble bands round the waist and aft, armoured cowls. Else as v6: Spindle v6 (2026-12-09, user sketch): two launch cowls over the waist, one on each upper shoulder: a dark overhanging lip standing off the hull with a glowing bay strip underneath, open only along its lower edge, so the launch seam itself is never seen, only the orange glow spilling from behind the lip (the Shards slide out from under it). Else as v5: Spindle v5 (2026-12-09, user): harmonised with Shard v4: the short aft spike is replaced by a drive section (a dim orange collar band, a stepped dark drive block and a ring of seven slotted nozzles round a glowing core). No pinprick lights and no glowing glyphs (the film keeps the arks' surface dark: the old pin 'eyes' blinked).",
+  "seed": 44,
+  "length_m": 1300
+ },
+ "faces": 10876,
+ "res": 4096,
+ "emit_scale": 8.0,
+ "emit_max": 0.375,
+ "bounds_design": [
+  [
+   -11.02500057220459,
+   -3.4899001121520996,
+   -3.5672693252563477
+  ],
+  [
+   15.0,
+   3.4899001121520996,
+   3.7733535766601562
+  ]
+ ],
+ "note": "design units: nose +X, up +Z (glTF: nose +X, up +Y)",
+ "seconds": 82
+}

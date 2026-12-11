@@ -1,0 +1,847 @@
+{
+ "note": "v5 score + sound (PLAN-v5.md 'The music arc, re-mapped'): the four v4 D-minor cues re-cut to the v5 arc, plus synthesized Morse (tools/morse_synth.py). v4 cues kept in data/cues-v4.json. | 2026-12-07 s01 v6/s02 v9 ripple: mus_a is one continuous bed again (seek 2.4: music time = film + 2.4 everywhere, so every shot from heading on sits on the same music as before). | 2026-12-07 s05 v6: deploy 14.0 s again, so mus_a is ONE continuous bed (seek 2.4) as before s05 v3; the split/skip is gone. | 2026-12-08 s05 v7: deploy 16.5 s; mus_a split again with a crossfade over the bay->wide cut (A1 until deploy+8.1, A2 from deploy+6.9 seek 36.4, 2.5 s re-used), so every later shot keeps its music. Engine/cruise sound removed before talk (cruise_s02/s03 un-cued, arrive_s01 without its roar). | 2026-12-08: with the engine beds gone, mus_a's quiet opening is lifted (vol 1.2 over s01-s03) and handed to the normal level (0.62) by a sample-aligned 1.5 s linear crossfade of the same music (seek 22.25 at film 19.85), so the music itself never jumps. | 2026-12-08: 'heading' (shot 3) removed, passby 8.5 s; the mus_a hand-over crossfade at arrivals-0.75 now also skips 4 s of music (s02 -> s04 cut), so every shot from arrivals on keeps its music. | 2026-12-08 talk v2: 20.4 -> 7.0 s (banter cut, one FLEET CONTROL line); mus_a skips the 13.4 s under a 1.5 s crossfade at the talk -> moons cut (seek 65.65), so moons and everything after keep their music. | 2026-12-09 restructure: 'emerge' (14 s) inserted between contacts and morse; morse 20 -> 17 s (its first 3 s cut: the arks stop in emerge). drone2b split into three beds (moons-1.5 .. emerge+6, emerge+3 .. morse+4 seek 2, morse+0.5 .. loneark+10 seek 2) so the 30 s file never runs out; a low rumble under the emerge.",
+ "beds": [
+  {
+   "file": "sound/mus_a.wav",
+   "at": [
+    "black",
+    0.0
+   ],
+   "seek": 2.4,
+   "untilAt": [
+    "arrivals",
+    0.75
+   ],
+   "vol": 1.2,
+   "fadeIn": 2.5,
+   "fadeOut": 1.5,
+   "duck": true
+  },
+  {
+   "file": "sound/mus_a.wav",
+   "at": [
+    "arrivals",
+    -0.75
+   ],
+   "seek": 22.25,
+   "untilAt": [
+    "deploy",
+    8.1
+   ],
+   "vol": 0.5,
+   "fadeIn": 1.5,
+   "fadeOut": 1.2,
+   "duck": true
+  },
+  {
+   "file": "sound/mus_a.wav",
+   "at": [
+    "deploy",
+    6.9
+   ],
+   "seek": 36.4,
+   "untilAt": [
+    "moons",
+    0.75
+   ],
+   "vol": 0.62,
+   "fadeIn": 1.2,
+   "fadeOut": 3.6,
+   "duck": true
+  },
+  {
+   "file": "sound/mus_a.wav",
+   "at": [
+    "moons",
+    -0.75
+   ],
+   "seek": 65.65,
+   "untilAt": [
+    "contacts",
+    4.0
+   ],
+   "vol": 0.62,
+   "fadeIn": 1.5,
+   "fadeOut": 5.0,
+   "duck": true
+  },
+  {
+   "file": "sound/music_drone2b.wav",
+   "at": [
+    "moons",
+    -1.5
+   ],
+   "seek": 0.0,
+   "untilAt": [
+    "emerge",
+    6.0
+   ],
+   "vol": 0.6,
+   "fadeIn": 2.5,
+   "fadeOut": 3.0,
+   "duck": true
+  },
+  {
+   "file": "sound/music_drone2b.wav",
+   "at": [
+    "emerge",
+    3.0
+   ],
+   "seek": 2.0,
+   "untilAt": [
+    "standoff",
+    0.2
+   ],
+   "vol": 0.6,
+   "fadeIn": 3.5,
+   "fadeOut": 0.8,
+   "duck": true
+  },
+  {
+   "file": "sound/music_drone2b.wav",
+   "at": [
+    "standoff",
+    -0.4
+   ],
+   "seek": 14.6,
+   "untilAt": [
+    "battle",
+    "fire",
+    0.6
+   ],
+   "vol": 0.24,
+   "fadeIn": 0.8,
+   "fadeOut": 2.5,
+   "duck": true,
+   "note": "r4 (critic r2): the bed drops 8 dB under the standoff"
+  },
+  {
+   "file": "sound/music_drone.wav",
+   "at": [
+    "contacts",
+    2.0
+   ],
+   "untilAt": [
+    "standoff",
+    0.2
+   ],
+   "vol": 0.32,
+   "fadeIn": 3.0,
+   "fadeOut": 0.8,
+   "loop": true,
+   "duck": true
+  },
+  {
+   "file": "sound/music_drone.wav",
+   "at": [
+    "standoff",
+    -0.4
+   ],
+   "untilAt": [
+    "battle",
+    "fire",
+    0.6
+   ],
+   "vol": 0.128,
+   "fadeIn": 0.8,
+   "fadeOut": 2.5,
+   "duck": true,
+   "seek": 24.6,
+   "note": "r4 (critic r2): the bed drops 8 dB under the standoff"
+  },
+  {
+   "file": "sound/tension.wav",
+   "at": [
+    "battle",
+    "fire",
+    -6.6
+   ],
+   "untilAt": [
+    "battle",
+    "fire",
+    0.0
+   ],
+   "vol": 0.12,
+   "fadeIn": 0.3,
+   "fadeOut": 0.01,
+   "duck": true,
+   "note": "r4: near-silence under the standoff and Weapons free"
+  },
+  {
+   "file": "sound/mus_b_r6.wav",
+   "at": [
+    "battle",
+    "fire",
+    0.0
+   ],
+   "untilAt": [
+    "moonsmove",
+    3.0
+   ],
+   "vol": 0.78,
+   "fadeIn": 0.25,
+   "fadeOut": 3.0,
+   "duck": true,
+   "note": "battle r4: -3 dB under the guns, ducked under the merge and pass 2, out before the ark death (tools/battle_sfx_r4.py)"
+  },
+  {
+   "file": "sound/music_drone2b.wav",
+   "at": [
+    "crack",
+    0.0
+   ],
+   "untilAt": [
+    "transform",
+    9.5
+   ],
+   "vol": 0.5,
+   "fadeIn": 0.5,
+   "fadeOut": 2.5,
+   "duck": true
+  },
+  {
+   "file": "sound/mus_c.wav",
+   "at": [
+    "warp",
+    "jump",
+    -46.0
+   ],
+   "untilAt": [
+    "warp",
+    "jump",
+    0.0
+   ],
+   "vol": 0.68,
+   "fadeIn": 2.5,
+   "fadeOut": 0.05,
+   "duck": true
+  },
+  {
+   "file": "sound/mus_d.wav",
+   "at": [
+    "home",
+    0.5
+   ],
+   "untilAt": [
+    "news",
+    1.5
+   ],
+   "vol": 0.85,
+   "fadeIn": 1.5,
+   "fadeOut": 3.0,
+   "duck": true
+  },
+  {
+   "file": "sound/music_news.wav",
+   "at": [
+    "news",
+    0.0
+   ],
+   "untilAt": [
+    "news",
+    12.0
+   ],
+   "vol": 0.35,
+   "fadeIn": 1.0,
+   "fadeOut": 2.5,
+   "duck": true
+  },
+  {
+   "file": "sound/mus_d.wav",
+   "at": [
+    "news",
+    10.0
+   ],
+   "seek": 40.0,
+   "untilAt": [
+    "title",
+    0.0
+   ],
+   "vol": 0.9,
+   "fadeIn": 2.5,
+   "fadeOut": 0.05,
+   "duck": true
+  }
+ ],
+ "sfx": [
+  {
+   "file": "sound/arrive_s01.wav",
+   "len": 7.4,
+   "vol": 0.65,
+   "at": [
+    [
+     "warp1",
+     "snap",
+     -1.0
+    ]
+   ]
+  },
+  {
+   "file": "sound/arrivals_s04.wav",
+   "len": 9.0,
+   "vol": 0.32,
+   "at": [
+    [
+     "arrivals",
+     0.0
+    ]
+   ]
+  },
+  {
+   "file": "sound/deploy_s05.wav",
+   "len": 16.5,
+   "vol": 0.33,
+   "at": [
+    [
+     "deploy",
+     0.0
+    ]
+   ]
+  },
+  {
+   "file": "sound/crack.wav",
+   "len": 6,
+   "vol": 1.0,
+   "at": [
+    [
+     "crack",
+     0.0
+    ]
+   ]
+  },
+  {
+   "file": "sound/rumble.wav",
+   "len": 8,
+   "vol": 0.55,
+   "at": [
+    [
+     "transform",
+     0.3
+    ]
+   ]
+  },
+  {
+   "file": "sound/crust.wav",
+   "len": 8,
+   "vol": 0.75,
+   "at": [
+    [
+     "transform",
+     2.0
+    ]
+   ]
+  },
+  {
+   "file": "sound/lights.wav",
+   "len": 4,
+   "vol": 0.5,
+   "at": [
+    [
+     "transform",
+     8.0
+    ]
+   ]
+  },
+  {
+   "file": "sound/zap.wav",
+   "len": 1.2,
+   "vol": 0.25,
+   "at": [
+    [
+     "beaten",
+     0.5
+    ],
+    [
+     "beaten",
+     1.1
+    ],
+    [
+     "beaten",
+     6.0
+    ],
+    [
+     "beaten",
+     6.8
+    ]
+   ]
+  },
+  {
+   "file": "sound/arkhit.wav",
+   "len": 4,
+   "vol": 0.5,
+   "at": [
+    [
+     "beaten",
+     4.0
+    ],
+    [
+     "beaten",
+     9.4
+    ],
+    [
+     "beaten",
+     12.6
+    ],
+    [
+     "beaten",
+     16.8
+    ]
+   ]
+  },
+  {
+   "file": "sound/flare.wav",
+   "len": 6,
+   "vol": 0.8,
+   "at": [
+    [
+     "warp",
+     "jump",
+     -0.4
+    ]
+   ]
+  },
+  {
+   "file": "sound/hit.wav",
+   "len": 5.5,
+   "vol": 1.0,
+   "at": [
+    [
+     "title",
+     0.0
+    ]
+   ]
+  },
+  {
+   "file": "sound/rumble.wav",
+   "len": 6,
+   "vol": 0.6,
+   "at": [
+    [
+     "battle",
+     "wake",
+     -0.3
+    ]
+   ]
+  },
+  {
+   "file": "sound/lights.wav",
+   "len": 4,
+   "vol": 0.7,
+   "at": [
+    [
+     "battle",
+     "wake",
+     0.0
+    ]
+   ]
+  },
+  {
+   "file": "sound/pop_hit.wav",
+   "len": 0.7,
+   "vol": 0.0,
+   "at": [
+    [
+     "battle",
+     "b1",
+     0.0
+    ],
+    [
+     "battle",
+     "b1",
+     0.05
+    ]
+   ],
+   "note": "battle r3: muted (battle_r3.wav has the impacts)"
+  },
+  {
+   "file": "sound/burst.wav",
+   "len": 3,
+   "vol": 0.3,
+   "at": [
+    [
+     "battle",
+     "b2",
+     0.0
+    ]
+   ]
+  },
+  {
+   "file": "sound/arkhit.wav",
+   "len": 6,
+   "vol": 0.3,
+   "at": [
+    [
+     "battle",
+     "b1",
+     -0.1
+    ]
+   ]
+  },
+  {
+   "file": "sound/rumble.wav",
+   "len": 8,
+   "vol": 0.32,
+   "at": [
+    [
+     "emerge",
+     "out",
+     0.3
+    ]
+   ]
+  },
+  {
+   "file": "sound/emerge_r9.wav",
+   "len": 16.5,
+   "vol": 0.8,
+   "at": [
+    [
+     "emerge",
+     0.0
+    ]
+   ],
+   "note": "emerge r7 (2026-12-09, critic r3): ignitions 0.1 s early, wide bed -7 dB at the cut building +6 dB to the last block, 32/43 Hz chord under the hold (tools/battle_sfx_r5.py); r8 (critic r4): cut 6.4, wide T 6.8, retro hiss on the hero block braking (tools/battle_sfx_r6.py); r9/r7 (critic r5): close events panned left + pass-bys, body +9 dB, debris crackle, final-kill boom, zips on visible bolts, sub ducked under the chatter (tools/battle_sfx_r7.py)"
+  },
+  {
+   "file": "sound/battle_r7.wav",
+   "len": 21.5,
+   "vol": 0.9,
+   "at": [
+    [
+     "battle",
+     0.0
+    ]
+   ],
+   "note": "battle r4 (2026-12-09, critic r2): merge Doppler pair, pass 2, chase fill, torpedoes, staged death with the pre-snap duck (tools/battle_sfx_r5.py: approach drive-pair, screen-x pans, T1 drive under react, split pass-2 hits, shelved kill transients, 21.5 s); r6 (critic r4): 180-350 Hz body under the impact and the snap, near-miss zips 14.2-15 (tools/battle_sfx_r6.py); r9/r7 (critic r5): close events panned left + pass-bys, body +9 dB, debris crackle, final-kill boom, zips on visible bolts, sub ducked under the chatter (tools/battle_sfx_r7.py)"
+  }
+ ],
+ "removed_2026_12_09": {
+  "note": "why-we-fight (morse, loneark, shot) removed from the timeline by the user; original entries kept here to restore",
+  "beds": [
+   {
+    "file": "sound/music_drone2b.wav",
+    "at": [
+     "emerge",
+     3.0
+    ],
+    "seek": 2.0,
+    "untilAt": [
+     "morse",
+     4.0
+    ],
+    "vol": 0.6,
+    "fadeIn": 3.5,
+    "fadeOut": 3.0,
+    "duck": true
+   },
+   {
+    "file": "sound/music_drone2b.wav",
+    "at": [
+     "morse",
+     0.5
+    ],
+    "seek": 2.0,
+    "untilAt": [
+     "loneark",
+     10.0
+    ],
+    "vol": 0.6,
+    "fadeIn": 3.5,
+    "fadeOut": 4.0,
+    "duck": true
+   },
+   {
+    "file": "sound/music_drone2b.wav",
+    "at": [
+     "loneark",
+     6.0
+    ],
+    "seek": 2.0,
+    "untilAt": [
+     "shot",
+     "hit",
+     5.3
+    ],
+    "vol": 0.4,
+    "fadeIn": 4.0,
+    "fadeOut": 3.0,
+    "duck": true
+   },
+   {
+    "file": "sound/music_drone.wav",
+    "at": [
+     "contacts",
+     2.0
+    ],
+    "untilAt": [
+     "loneark",
+     4.0
+    ],
+    "vol": 0.32,
+    "fadeIn": 3.0,
+    "fadeOut": 4.0,
+    "loop": true,
+    "duck": true
+   },
+   {
+    "file": "sound/pulse_deep.wav",
+    "at": [
+     "loneark",
+     3.0
+    ],
+    "untilAt": [
+     "loneark",
+     "beam",
+     1.0
+    ],
+    "vol": 0.14,
+    "fadeIn": 4.0,
+    "fadeOut": 2.0,
+    "loop": true,
+    "duck": true
+   },
+   {
+    "file": "sound/tension.wav",
+    "at": [
+     "shot",
+     "fire",
+     -6.6
+    ],
+    "untilAt": [
+     "shot",
+     "fire",
+     0.0
+    ],
+    "vol": 0.35,
+    "fadeIn": 0.3,
+    "fadeOut": 0.01,
+    "duck": true
+   },
+   {
+    "file": "sound/laser_hum.wav",
+    "at": [
+     "loneark",
+     "beam",
+     0.0
+    ],
+    "untilAt": [
+     "shot",
+     "hit",
+     0.0
+    ],
+    "vol": 0.66,
+    "fadeIn": 0.35,
+    "fadeOut": 0.06,
+    "loop": false,
+    "duck": false
+   }
+  ],
+  "sfx": [
+   {
+    "file": "sound/morse_ours_hi.wav",
+    "len": 2.2,
+    "vol": 0.2,
+    "at": [
+     [
+      "morse",
+      "hi",
+      0.0
+     ]
+    ]
+   },
+   {
+    "file": "sound/morse_theirs_hes.wav",
+    "len": 8.95,
+    "vol": 0.36,
+    "at": [
+     [
+      "morse",
+      "reply",
+      0.0
+     ]
+    ]
+   },
+   {
+    "file": "sound/zap_s.wav",
+    "len": 0.3,
+    "vol": 0.55,
+    "at": [
+     [
+      "shot",
+      "fire",
+      0.0
+     ],
+     [
+      "shot",
+      "fire",
+      0.09
+     ],
+     [
+      "shot",
+      "fire",
+      0.18
+     ],
+     [
+      "shot",
+      "fire",
+      0.27
+     ],
+     [
+      "shot",
+      "fire",
+      0.36
+     ]
+    ]
+   },
+   {
+    "file": "sound/pop_hit.wav",
+    "len": 0.7,
+    "vol": 0.5,
+    "at": [
+     [
+      "shot",
+      "hit",
+      0.0
+     ],
+     [
+      "shot",
+      "hit",
+      0.09
+     ],
+     [
+      "shot",
+      "hit",
+      0.18
+     ],
+     [
+      "shot",
+      "hit",
+      0.27
+     ],
+     [
+      "shot",
+      "hit",
+      0.36
+     ]
+    ]
+   },
+   {
+    "file": "sound/pop_hit.wav",
+    "len": 0.7,
+    "vol": 0.65,
+    "at": [
+     [
+      "shot",
+      "burst",
+      -0.17
+     ],
+     [
+      "shot",
+      "burst",
+      -0.09
+     ]
+    ]
+   },
+   {
+    "file": "sound/burst.wav",
+    "len": 3,
+    "vol": 0.75,
+    "at": [
+     [
+      "shot",
+      "burst",
+      -0.3
+     ]
+    ]
+   },
+   {
+    "file": "sound/arkhit.wav",
+    "len": 6,
+    "vol": 0.35,
+    "at": [
+     [
+      "shot",
+      "burst",
+      -0.5
+     ]
+    ]
+   }
+  ]
+ },
+ "removed_2026_12_09_battle_r3": [
+  {
+   "sfx_index": 13,
+   "old_at": [
+    [
+     "battle",
+     "b1",
+     -0.17
+    ],
+    [
+     "battle",
+     "b1",
+     -0.09
+    ],
+    [
+     "battle",
+     "b2",
+     -0.17
+    ],
+    [
+     "battle",
+     "b2",
+     -0.09
+    ],
+    [
+     "battle",
+     "b3",
+     -0.17
+    ],
+    [
+     "battle",
+     "b3",
+     -0.09
+    ]
+   ]
+  },
+  {
+   "sfx_index": 14,
+   "old_at": [
+    [
+     "battle",
+     "b1",
+     -0.3
+    ],
+    [
+     "battle",
+     "b2",
+     -0.3
+    ],
+    [
+     "battle",
+     "b3",
+     -0.3
+    ]
+   ]
+  },
+  {
+   "sfx_index": 15,
+   "old_at": [
+    [
+     "battle",
+     "b1",
+     -0.5
+    ],
+    [
+     "battle",
+     "b2",
+     -0.5
+    ],
+    [
+     "battle",
+     "b3",
+     -0.5
+    ]
+   ]
+  }
+ ]
+}

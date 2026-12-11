@@ -1,0 +1,51 @@
+{
+ "carrier": {
+  "dir": "models/carrier_b-v6",
+  "src_tris": 69004,
+  "hi_tris": 15999,
+  "lo_tris": 2500,
+  "tex": 2048
+ },
+ "cruiser": {
+  "dir": "models/cruiser_b-v3",
+  "src_tris": 53124,
+  "hi_tris": 5000,
+  "lo_tris": 900,
+  "tex": 1024
+ },
+ "fighter": {
+  "dir": "models/fighter_i-v3",
+  "src_tris": 25368,
+  "hi_tris": 1199,
+  "lo_tris": 300,
+  "tex": 1024
+ },
+ "ark": {
+  "dir": "models/ark_b-v8",
+  "src_tris": 10876,
+  "hi_tris": 6000,
+  "lo_tris": 1500,
+  "tex": 1024
+ },
+ "bigark": {
+  "dir": "models/bigark_b-v2",
+  "src_tris": 7060,
+  "hi_tris": 2000,
+  "lo_tris": 792,
+  "tex": 512
+ },
+ "arksfighter": {
+  "dir": "models/arkfighter_a-v4",
+  "src_tris": 992,
+  "hi_tris": 992,
+  "lo_tris": 300,
+  "tex": 512
+ },
+ "hangar": {
+  "dir": "models/hangar_a-v1",
+  "src_tris": 28722,
+  "hi_tris": 14000,
+  "lo_tris": 14000,
+  "tex": 2048
+ }
+}

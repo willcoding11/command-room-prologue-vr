@@ -1,0 +1,29 @@
+{
+ "design": "designs/carrier/b-v6.py",
+ "meta": {
+  "name": "b-v6",
+  "class": "carrier",
+  "parent": "carrier/b-v5",
+  "notes": "Blade v6: engines integrated - two nacelle shrouds grow out of the flanks with recessed stacked bells, stepped stern cowl with two recessed centre bells (replaces the v5 engine block)",
+  "seed": 5,
+  "length_m": 3200
+ },
+ "faces": 69004,
+ "res": 4096,
+ "emit_scale": 8.0,
+ "emit_max": 1.0,
+ "bounds_design": [
+  [
+   -14.899999618530273,
+   -3.205000162124634,
+   -2.778071403503418
+  ],
+  [
+   14.5,
+   3.205000162124634,
+   6.57211446762085
+  ]
+ ],
+ "note": "design units: nose +X, up +Z (glTF: nose +X, up +Y)",
+ "seconds": 71
+}

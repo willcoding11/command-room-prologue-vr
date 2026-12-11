@@ -1,0 +1,28 @@
+{
+ "design": "../command-room-prologue-v5/designs/hangar_a-v1.py",
+ "meta": {
+  "name": "hangar_a-v1",
+  "class": "hangar",
+  "parent": "carrier/b-v6",
+  "seed": 11,
+  "notes": "Ardent's launch bay interior: ribs, catwalk galleries, launch rails, racks, light rows, tracks"
+ },
+ "faces": 28722,
+ "res": 4096,
+ "emit_scale": 8.0,
+ "emit_max": 1.0,
+ "bounds_design": [
+  [
+   -5.031411170959473,
+   -1.0347188711166382,
+   -2.7104005813598633
+  ],
+  [
+   0.9887800216674805,
+   1.0347188711166382,
+   -0.7109628319740295
+  ]
+ ],
+ "note": "design units: nose +X, up +Z (glTF: nose +X, up +Y)",
+ "seconds": 66
+}

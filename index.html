@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COMMAND ROOM - Prologue (VR cutscene)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; color: #fff; font: 300 15px/1.5 "Helvetica Neue", "Segoe UI", Arial, sans-serif; }
+  #view canvas { display: block; position: fixed; inset: 0; }
+  #lobby { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: rgba(0,0,0,.82); z-index: 5; text-align: center; padding: 20px; }
+  #lobby b { font-weight: 200; font-size: 44px; letter-spacing: .45em; margin-left: .45em; }
+  #lobby .sub { letter-spacing: .3em; opacity: .7; font-size: 13px; }
+  button { font: 400 20px/1 "Helvetica Neue", "Segoe UI", Arial, sans-serif; letter-spacing: .2em; padding: 18px 42px; border-radius: 40px; border: 1px solid rgba(255,255,255,.6); background: rgba(255,255,255,.08); color: #fff; cursor: pointer; }
+  button:disabled { opacity: .35; cursor: default; }
+  #vrbtn { font-size: 26px; padding: 24px 64px; background: rgba(120,170,255,.18); border-color: rgba(160,200,255,.9); }
+  #screenbtn { font-size: 14px; padding: 12px 28px; }
+  #xrnote, #status { font-size: 13px; opacity: .7; max-width: 560px; min-height: 1.5em; }
+  .help { font-size: 12px; opacity: .55; max-width: 560px; letter-spacing: .05em; }
+  body:not(.ready) #vrbtn, body:not(.ready) #screenbtn { visibility: hidden; }
+  body.on-screen #lobby, body.in-vr #lobby { display: none; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<div id="view"></div>
+<div id="lobby">
+  <b>COMMAND ROOM</b>
+  <div class="sub">PROLOGUE &middot; VR CUTSCENE &middot; 1:32</div>
+  <div id="status">Loading...</div>
+  <button id="vrbtn" disabled>ENTER VR</button>
+  <div id="xrnote"></div>
+  <button id="screenbtn">WATCH ON SCREEN</button>
+  <div class="help">Best seated, with headphones. It plays by itself: no controllers needed.<br>
+  Controllers: A / X pause and resume &middot; B / Y restart. At the end: A / X, trigger or pinch to watch again.<br>
+  On screen: drag to look &middot; Space pause &middot; R restart.</div>
+</div>
+<script type="module" src="js/vr-main.js"></script>
+</body>
+</html>

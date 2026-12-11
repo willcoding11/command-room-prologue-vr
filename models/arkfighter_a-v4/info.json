@@ -1,0 +1,29 @@
+{
+ "design": "designs/arkfighter/a-v4.py",
+ "meta": {
+  "name": "a-v4",
+  "class": "arkfighter",
+  "parent": "arkfighter/a-v3",
+  "notes": "Shard v4 (2026-12-09, user): the same dark twisted double cone, but with an OBVIOUS drive section aft: the tail spike is replaced by a stepped drive block with a glowing orange collar band and a ring of five slotted nozzles round a glowing core, so the orange exhaust has a readable source. Brighter orange bands (collar + floating-core gaps).",
+  "seed": 81,
+  "length_m": 24
+ },
+ "faces": 992,
+ "res": 1024,
+ "emit_scale": 8.0,
+ "emit_max": 0.5,
+ "bounds_design": [
+  [
+   -11.75,
+   -4.038839340209961,
+   -1.395370364189148
+  ],
+  [
+   13.0,
+   4.038839340209961,
+   1.3338406085968018
+  ]
+ ],
+ "note": "design units: nose +X, up +Z (glTF: nose +X, up +Y)",
+ "seconds": 11
+}

@@ -1,0 +1,29 @@
+{
+ "design": "designs/cruiser/b-v3.py",
+ "meta": {
+  "name": "b-v3",
+  "class": "cruiser",
+  "parent": "cruiser/b-v2",
+  "notes": "Hammer v3: continuous dorsal spine beam and ventral keel tie head and stern into one silhouette",
+  "seed": 23,
+  "length_m": 600
+ },
+ "faces": 53124,
+ "res": 4096,
+ "emit_scale": 8.0,
+ "emit_max": 1.0,
+ "bounds_design": [
+  [
+   -14.15999984741211,
+   -2.8500001430511475,
+   -2.7442538738250732
+  ],
+  [
+   13.0,
+   2.8500001430511475,
+   4.99399995803833
+  ]
+ ],
+ "note": "design units: nose +X, up +Z (glTF: nose +X, up +Y)",
+ "seconds": 115
+}

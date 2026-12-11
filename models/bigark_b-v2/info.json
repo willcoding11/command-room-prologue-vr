@@ -1,0 +1,29 @@
+{
+ "design": "designs/bigark/b-v2.py",
+ "meta": {
+  "name": "b-v2",
+  "class": "bigark",
+  "parent": "bigark/b-v1",
+  "notes": "Drum v2. The moon's radius is 16 design units. A seven-sided hangar drum (RD 9.4) with stacked black-stone slices and glowing seams, in the a-v4 / ark b-v4 language. Around the waist sits a THICK, UNTILTED armoured crust ring (r 8.8-16.56, 7.7 wide). Its outer belt is the moon's equatorial ridge, and both side faces carry an annular slot that the polar crust slides into along the sphere. Seven hangar bays on the bow half (doors animated in the film), a stepped glowing bow aperture, and a stern boss.",
+  "seed": 62,
+  "length_m": 410000
+ },
+ "faces": 7060,
+ "res": 4096,
+ "emit_scale": 8.0,
+ "emit_max": 1.0,
+ "bounds_design": [
+  [
+   -13.550000190734863,
+   -16.559999465942383,
+   -16.559999465942383
+  ],
+  [
+   12.600000381469727,
+   16.559999465942383,
+   16.559999465942383
+  ]
+ ],
+ "note": "design units: nose +X, up +Z (glTF: nose +X, up +Y)",
+ "seconds": 110
+}

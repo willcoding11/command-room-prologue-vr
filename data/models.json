@@ -1,0 +1,40 @@
+{
+ "note": "THE SWAP POINT for ship models. Each role points at a baked model folder (tools/bake_ship.py writes models/<name>/ with model.glb + color/normal/orm/emit maps) or, as a fallback, at a plain .glb (\"glb\": \"path\", flat colours). length_m sets the on-screen size. To swap a design: python tools/bake_ship.py <class>/<name> and change the 'dir' below. Nothing else needs editing.",
+ "roles": {
+  "carrier": {
+   "dir": "models/carrier_b-v6",
+   "length_m": 3200,
+   "design": "carrier/b-v6 (final, 'Blade' v6)"
+  },
+  "cruiser": {
+   "dir": "models/cruiser_b-v3",
+   "length_m": 600,
+   "design": "cruiser/b-v3"
+  },
+  "fighter": {
+   "dir": "models/fighter_i-v3",
+   "length_m": 17,
+   "design": "fighter/i-v3 (C3, approved 2026-12-09: carrier-language heavy fighter; e-v4 'Beetle' before)"
+  },
+  "ark": {
+   "dir": "models/ark_b-v8",
+   "length_m": 2600,
+   "design": "ark/b-v8 (2026-12-09 critic r2: crescent launch hoods; b-v7 boxed cowls before)"
+  },
+  "bigark": {
+   "dir": "models/bigark_b-v2",
+   "length_m": 410000,
+   "design": "bigark/b-v2 (drum + crust ring; a-v4 before)"
+  },
+  "arksfighter": {
+   "dir": "models/arkfighter_a-v4",
+   "length_m": 24,
+   "design": "arkfighter/a-v4 (restructure 2026-12-09: Shard with an obvious drive section; a-v3 before)"
+  },
+  "hangar": {
+   "dir": "models/hangar_a-v1",
+   "length_m": 3200,
+   "design": "designs/hangar_a-v1.py (s05 v5: Ardent's launch bay interior, carrier/b-v6 design units)"
+  }
+ }
+}

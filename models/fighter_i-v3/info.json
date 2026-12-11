@@ -1,0 +1,29 @@
+{
+ "design": "designs/fighter/i-v3.py",
+ "meta": {
+  "name": "i-v3",
+  "class": "fighter",
+  "parent": "fighter/i-v1",
+  "notes": "Option C3 (2026-12-09, user): the original C, made better in the carriers' language (a mini Blade): upper deck + lower hull with a dark greebled machinery trench between them, raised hull2 ribs, stepped armour plating, a deck-spine greeble band; the quad engines are two nacelle shrouds that grow out of the aft flanks (as on carrier/b-v6) with a collar band, intake vents and two stacked bells each recessed (cut) into the nacelle; a stepped stern between them. Kept from C: the stepped cockpit hood, stubby wings, twin fins, heavy cannons, the broad armoured look.",
+  "seed": 83,
+  "length_m": 17
+ },
+ "faces": 25368,
+ "res": 4096,
+ "emit_scale": 8.0,
+ "emit_max": 1.0,
+ "bounds_design": [
+  [
+   -8.399999618530273,
+   -5.159999847412109,
+   -1.583345651626587
+  ],
+  [
+   8.600000381469727,
+   5.159999847412109,
+   3.055000066757202
+  ]
+ ],
+ "note": "design units: nose +X, up +Z (glTF: nose +X, up +Y)",
+ "seconds": 99
+}

@@ -1,0 +1,419 @@
+{
+ "note": "Prologue v4 dialogue. src = v3 take (batch-?-idx, picked in v3) or new:<cut> (v4 take); proc = audio processing. | 2026-12-08 talk v2 (user: serious first encounter): m01, m02, c01, c02, p02, c03 removed; r01 FLEET CONTROL 'All ships accounted for.' = audio/radio-preview/final_C.wav from 1.12 s (already radio-processed, no squelch; not processed again).",
+ "lines": [
+  {
+   "id": "r01",
+   "speaker": "fleet",
+   "label": "FLEET CONTROL",
+   "color": "#ffffff",
+   "text": "All ships accounted for.",
+   "src": "radio-preview final_C (take C-2, John - Deep and Calm), trimmed to the second sentence",
+   "proc": "radio",
+   "dur": 1.7,
+   "start": 44.3
+  },
+  {
+   "id": "r02",
+   "speaker": "fleet",
+   "label": "FLEET CONTROL",
+   "color": "#ffffff",
+   "text": "Seven ships inbound.",
+   "src": "audio/r02_seven.mp3 (restructure 2026-12-09: seven arks; FLEET CONTROL voice, processed and level-matched like r02)",
+   "proc": "radio",
+   "dur": 2.31,
+   "start": 65.7
+  },
+  {
+   "id": "m13",
+   "speaker": "moko",
+   "label": "ADMIRAL MOKOENA",
+   "color": "#ffffff",
+   "text": "All ships, lights on. Let them see us.",
+   "src": "new:m13-3",
+   "proc": "radio"
+  },
+  {
+   "id": "f12",
+   "speaker": "ferraz",
+   "label": "LT. FERRAZ",
+   "color": "#ffffff",
+   "text": "They're painting us. Every ship.",
+   "src": "new:f12-3",
+   "proc": "radio"
+  },
+  {
+   "id": "c19",
+   "speaker": "callum",
+   "label": "MAGPIE FOUR",
+   "color": "#7dd7ff",
+   "text": "It's got a lock on me. Admiral, it's got a lock on me!",
+   "src": "new:c19-3",
+   "proc": "radio"
+  },
+  {
+   "id": "x03",
+   "speaker": "open",
+   "label": "OPEN CHANNEL · FRENCH",
+   "color": "#c8c8d2",
+   "text": "Touché ! Il brûle !",
+   "src": "french-?-02",
+   "proc": "far",
+   "dur": 1.74,
+   "start": 136.8
+  },
+  {
+   "id": "x04",
+   "speaker": "open",
+   "label": "OPEN CHANNEL · JAPANESE",
+   "color": "#c8c8d2",
+   "text": "撃破！",
+   "src": "japanese-?-02",
+   "proc": "far",
+   "dur": 0.78,
+   "start": 142.5
+  },
+  {
+   "id": "f07",
+   "speaker": "ferraz",
+   "label": "LT. FERRAZ · PORTUGUESE",
+   "color": "#b9f0c8",
+   "text": "Isso! Pegamos um!",
+   "src": "ferrazPT-?-01",
+   "proc": "radio",
+   "dur": 1.62,
+   "start": 145.3
+  },
+  {
+   "id": "o02",
+   "speaker": "open",
+   "label": "OPEN CHANNEL",
+   "color": "#c8c8d2",
+   "text": "They're turning! They're going back to the planet!",
+   "src": "openUS-?-02",
+   "proc": "far",
+   "dur": 3.6
+  },
+  {
+   "id": "c08",
+   "speaker": "callum",
+   "label": "MAGPIE FOUR",
+   "color": "#9fd4ff",
+   "text": "...Maybe they were going to fire.",
+   "src": "callumB-?-03",
+   "proc": "radio",
+   "dur": 2.58
+  },
+  {
+   "id": "p09",
+   "speaker": "pree",
+   "label": "MAGPIE THREE",
+   "color": "#ffd29a",
+   "text": "Maybe.",
+   "src": "preeB-?-04",
+   "proc": "radio",
+   "dur": 0.96
+  },
+  {
+   "id": "p10",
+   "speaker": "pree",
+   "label": "MAGPIE THREE",
+   "color": "#7dd7ff",
+   "text": "Cal... look at the moons.",
+   "src": "new:p10-2",
+   "proc": "radio",
+   "start": 148.6
+  },
+  {
+   "id": "m10",
+   "speaker": "moko",
+   "label": "ADMIRAL MOKOENA",
+   "color": "#ffffff",
+   "text": "All ships. Pull back.",
+   "src": "mokoB-?-04",
+   "proc": "radio",
+   "dur": 1.86,
+   "start": 196.4
+  },
+  {
+   "id": "f09",
+   "speaker": "ferraz",
+   "label": "LT. FERRAZ",
+   "color": "#b9f0c8",
+   "text": "Commander, we can't hurt them. Get the carriers out.",
+   "src": "ferraz-?-08",
+   "proc": "radio",
+   "dur": 3.72,
+   "start": 177
+  },
+  {
+   "id": "o03",
+   "speaker": "open",
+   "label": "OPEN CHANNEL",
+   "color": "#c8c8d2",
+   "text": "Halcyon has lost power on decks...",
+   "src": "openUK-?-01",
+   "proc": "far",
+   "dur": 2.64,
+   "start": 181.2
+  },
+  {
+   "id": "x05",
+   "speaker": "open",
+   "label": "OPEN CHANNEL · FRENCH",
+   "color": "#c8c8d2",
+   "text": "Bastille, on se replie, on se...",
+   "src": "french-?-03",
+   "proc": "far",
+   "dur": 2.52,
+   "start": 184.4
+  },
+  {
+   "id": "o04",
+   "speaker": "open",
+   "label": "OPEN CHANNEL",
+   "color": "#c8c8d2",
+   "text": "Meridian, this is...",
+   "src": "openIN-?-01",
+   "proc": "far",
+   "dur": 1.8,
+   "start": 187.6
+  },
+  {
+   "id": "c09",
+   "speaker": "callum",
+   "label": "MAGPIE FOUR",
+   "color": "#9fd4ff",
+   "text": "Pree, they're behind you, break left. Pree?",
+   "src": "callumB-?-04",
+   "proc": "radio",
+   "dur": 3.18,
+   "start": 190.4
+  },
+  {
+   "id": "c10",
+   "speaker": "callum",
+   "label": "MAGPIE FOUR",
+   "color": "#9fd4ff",
+   "text": "...Pree?",
+   "src": "callumB-?-05",
+   "proc": "radio",
+   "dur": 1.08,
+   "start": 194.2
+  },
+  {
+   "id": "m11",
+   "speaker": "moko",
+   "label": "ADMIRAL MOKOENA",
+   "color": "#ffffff",
+   "text": "Ardent, you're clear. Go.",
+   "src": "mokoB-?-05",
+   "proc": "radio",
+   "dur": 2.1,
+   "start": 199.6
+  },
+  {
+   "id": "f10",
+   "speaker": "ferraz",
+   "label": "LT. FERRAZ",
+   "color": "#b9f0c8",
+   "text": "Admiral, Meridian can still make the line if...",
+   "src": "ferraz-?-09",
+   "proc": "radio",
+   "dur": 3.42,
+   "start": 202.5
+  },
+  {
+   "id": "m12",
+   "speaker": "moko",
+   "label": "ADMIRAL MOKOENA",
+   "color": "#ffffff",
+   "text": "Meridian is holding. Ardent, go, you're...",
+   "src": "mokoB-?-06",
+   "proc": "radio",
+   "dur": 3.12,
+   "start": 205.8
+  },
+  {
+   "id": "e01",
+   "speaker": "control",
+   "label": "EARTH CONTROL",
+   "color": "#bfe3ff",
+   "text": "Expedition Fleet, Earth Control. Welcome home, you lot. We're only showing three transponders. Is the rest of the fleet behind you?",
+   "src": "control-?-01",
+   "proc": "clean",
+   "dur": 8.46,
+   "start": 220.1
+  },
+  {
+   "id": "f11",
+   "speaker": "ferraz",
+   "label": "ARDENT",
+   "color": "#b9f0c8",
+   "text": "...Negative, Control.",
+   "src": "ferraz-?-10",
+   "proc": "radio",
+   "dur": 1.86,
+   "start": 228.3
+  },
+  {
+   "id": "e02",
+   "speaker": "control",
+   "label": "EARTH CONTROL",
+   "color": "#bfe3ff",
+   "text": "Control copies.",
+   "src": "control-?-02",
+   "proc": "clean",
+   "dur": 1.5,
+   "start": 230.7
+  },
+  {
+   "id": "i01",
+   "speaker": "isla",
+   "label": "ISLA",
+   "color": "#ffe0ea",
+   "text": "Hello?",
+   "src": "isla-?-01",
+   "proc": "phone",
+   "dur": 0.96
+  },
+  {
+   "id": "c12",
+   "speaker": "callum",
+   "label": "CALLUM",
+   "color": "#9fd4ff",
+   "text": "Isla?",
+   "src": "callumC-?-01",
+   "proc": "dry",
+   "dur": 0.9
+  },
+  {
+   "id": "i03",
+   "speaker": "isla",
+   "label": "ISLA",
+   "color": "#ffe0ea",
+   "text": "...Cal?",
+   "src": "isla-?-03",
+   "proc": "phone",
+   "dur": 1.02
+  },
+  {
+   "id": "i04",
+   "speaker": "isla",
+   "label": "ISLA",
+   "color": "#ffe0ea",
+   "text": "You sound exactly the same.",
+   "src": "isla-?-04",
+   "proc": "phone",
+   "dur": 2.22
+  },
+  {
+   "id": "n02",
+   "speaker": "news",
+   "label": "NEWS",
+   "color": "#e6e6e6",
+   "text": "Analysts say it matches the expedition's own engines.",
+   "src": "news-?-02",
+   "proc": "tv",
+   "dur": 3.78,
+   "start": 245.6
+  },
+  {
+   "id": "c18",
+   "speaker": "callum",
+   "label": "CALLUM",
+   "color": "#9fd4ff",
+   "text": "Those are ours.",
+   "src": "callumC-?-07",
+   "proc": "dry",
+   "dur": 1.5
+  },
+  {
+   "id": "n01",
+   "speaker": "news",
+   "label": "NEWS",
+   "color": "#e6e6e6",
+   "text": "Five weeks after the expedition's return, astronomers on the Moon's far side report new light from the Lantern.",
+   "src": "v5:n01",
+   "proc": "tv",
+   "dur": null,
+   "start": 233.2
+  },
+  {
+   "id": "r03",
+   "speaker": "fleet",
+   "label": "FLEET CONTROL",
+   "color": "#ffffff",
+   "text": "Contacting.",
+   "src": "radio-preview r03 (FLEET CONTROL voice, as r01), already processed",
+   "proc": "radio",
+   "dur": 1.38,
+   "start": 86.1
+  },
+  {
+   "id": "c23",
+   "speaker": "callum",
+   "label": "CALLUM",
+   "color": "#9fd4ff",
+   "text": "Those aren't moons.",
+   "src": "v5:c23",
+   "proc": "radio",
+   "dur": null,
+   "start": 152.4
+  },
+  {
+   "id": "c24",
+   "speaker": "callum",
+   "label": "CALLUM",
+   "color": "#9fd4ff",
+   "text": "Those are our engines.",
+   "src": "v5:c24",
+   "proc": "dry",
+   "dur": null,
+   "start": 249.7
+  },
+  {
+   "id": "n04",
+   "speaker": "news",
+   "label": "NEWS",
+   "color": "#e6e6e6",
+   "text": "Tonight, those objects are leaving the Lantern system at close to the speed of light.",
+   "src": "v5:n04",
+   "proc": "tv",
+   "dur": null,
+   "start": 240.2
+  },
+  {
+   "id": "r04",
+   "speaker": "fleet",
+   "label": "FLEET CONTROL",
+   "color": "#ffffff",
+   "text": "One contact moving.",
+   "src": "radio-preview r04 (FLEET CONTROL voice), already processed",
+   "proc": "radio",
+   "dur": 2.04,
+   "start": 103.5
+  },
+  {
+   "id": "r05",
+   "speaker": "fleet",
+   "label": "FLEET CONTROL",
+   "color": "#ffffff",
+   "text": "Contact is targeting Meridian. All ships, hold.",
+   "src": "radio-preview r05 (FLEET CONTROL voice), already processed",
+   "proc": "radio",
+   "dur": 4.2,
+   "start": 109.9
+  },
+  {
+   "id": "r06",
+   "speaker": "fleet",
+   "label": "FLEET CONTROL",
+   "color": "#ffffff",
+   "text": "All ships. Weapons free.",
+   "src": "radio-preview r06 (FLEET CONTROL voice), already processed",
+   "proc": "radio",
+   "dur": 2.55,
+   "start": 131
+  }
+ ]
+}
