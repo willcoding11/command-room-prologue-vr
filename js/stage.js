@@ -1,115 +1,113 @@
-// stage.js : where the viewer stands in each scene of the VR cutscene (see ../DESIGN.md).
+// stage.js : where the viewer is in each scene of the VR cutscene (see ../DESIGN.md).
 // The film's shot functions (js/shots5.js) still run every frame (they pose the world); the film's CAMERA is not used
-// for the view. Instead each stage gives:
-//   eye(T)  the viewer's head position in world units (fixed, or a slow straight glide at constant speed)
-//   S       world units per metre (the viewer's scale): S = 2 means a 32-unit flagship is 16 m long in the headset
-//   front   the horizontal direction that is put in front of the viewer at the fade-in (yaw only; never during a scene)
-//   focus   where the story is ('dir': the film camera's view direction, 'pt': a point), for the look-here cue
-//   lod     'hi' or 'lo' ship geometry for the instanced pools
-// Every boundary is a fade through black (FADE_OUT before, FADE_IN after); the yaw is re-aimed only inside the black.
+// for the view. v2 (Quest feedback, 2026-12-10):
+//   - ONE scale for the whole piece: S world units per metre (S_VR = 36: a 32-unit flagship is 0.89 m long).
+//   - The viewer never turns: one physical "forward" for the whole piece (the head's yaw when it starts). Each scene
+//     puts its subject straight ahead, a little below eye level, inside a comfortable cone (+-20 deg across, -13..+9
+//     deg up/down; the brief's limit is +-25 / +-15) from its first frame to its last.
+//   - The camera never rotates inside a scene. It may glide: one straight line at constant speed (<= 0.3 m/s).
+//   - Hard cuts (no fades): comfortable because the heading never changes.
+//   - The moons scene is cut (a ripple edit: picture and sound jump from the end of 'talk' to 'contacts'; the sound
+//     crossfades over 0.6 s across the join), so r02 lands 10 s earlier in VR time than in the film.
+// The framing is computed, not hand-placed: autoFrame() samples the film's own posed ships (the director's instanced
+// pools) across each scene and solves for the closest straight-line glide that keeps them all in the cone.
 import * as THREE from 'three';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const UP = V(0, 1, 0), X = V(1, 0, 0);
+const UP = V(0, 1, 0);
 const Q = (k, d) => { const v = new URLSearchParams(location.search).get(k); return v === null ? d : +v; };
 const hor = (v) => { const h = v.clone().setY(0); return h.lengthSq() > 1e-9 ? h.normalize() : V(0, 0, -1); };
-export const FADE_OUT = 0.25, FADE_IN = 0.4, END_CUT = 1.75;   // END_CUT: seconds into 'battle' (its guns open at 1.8)
+export const S_VR = Q('vr_s', 36);
+export const END_CUT = 1.75;   // seconds into 'battle' (its guns open at 1.8)
+export const XF = 0.3;         // sound crossfade half-length at the ripple join (s)
+export const CONE = { az: Q('vr_az', 20), up: Q('vr_up', 9), down: Q('vr_dn', 13), zMin: Q('vr_zmin', 0.55), vMax: Q('vr_vmax', 0.3) };   // degrees, metres, m/s
+const d2r = Math.PI / 180;
 
+// subj: which of the director's ship pools make the scene's subject ('near' keeps only instances within r units of
+// an anchor; ardentHull: Ardent's nose and tail from the world, for the bay shot, which draws Ardent as a clipped
+// mesh outside the pools); look: the scene's straight-ahead direction ('film' = the film camera's, horizontal, at the scene's
+// start; 'f04' = the fleet's heading; 'side' = broadside to Ardent, on the film camera's side); track: what the glide
+// follows ('ardent', 'subject' (the subject's centre) or none).
 export function makeStages(TL) {
   const sh = (id) => TL.shots.find((s) => s.id === id);
   const st = (id) => sh(id).start;
   const B = st('battle');
+  const HI = { carrier: 'hi', ark: 'hi', other: 'lo' };
   const list = [
-    { id: 'warp', title: 's01 warp', from: 0, to: st('passby'), S: Q('vr_s1', 2), lod: 'hi', focus: 'ardent' },
-    { id: 'passby', title: 's02 passby', from: st('passby'), to: st('arrivals'), S: Q('vr_s2', 1.5), lod: 'hi', focus: 'dir' },
-    { id: 'arrivals', title: 's04 arrivals', from: st('arrivals'), to: st('deploy'), S: Q('vr_s4', 60), lod: 'lo', focus: 'dir' },
-    { id: 'bay', title: 's05 deploy: the bay', from: st('deploy'), to: st('deploy') + 7.5, S: Q('vr_s5a', 0.25), lod: { carrier: 'hi', fighter: 'hi', other: 'lo' }, focus: 'dir' },
-    { id: 'fleet', title: 's05 deploy: the fleet forms up', from: st('deploy') + 7.5, to: st('talk'), S: Q('vr_s5b', 50), lod: 'lo', focus: 'dir' },
-    { id: 'talk', title: 's06 "All ships accounted for."', from: st('talk'), to: st('moons'), S: Q('vr_s6', 40), lod: 'lo', focus: 'dir' },
-    { id: 'moons', title: 's07 the moons', from: st('moons'), to: st('contacts'), S: Q('vr_s7', 40), lod: 'lo', focus: 'dir' },
-    { id: 'contacts', title: 's08 "Seven ships inbound."', from: st('contacts'), to: st('emerge'), S: Q('vr_s8', 60), lod: 'lo', focus: 'pt' },
-    { id: 'emerge', title: 's08e emerge: under the cowl', from: st('emerge'), to: st('emerge') + 6.4, S: Q('vr_s9a', 1.2), lod: { ark: 'hi', shard: 'hi', other: 'lo' }, focus: 'dir' },
-    { id: 'line', title: 's08e emerge: the squads form', from: st('emerge') + 6.4, to: st('standoff'), S: Q('vr_s9b', 60), lod: 'lo', focus: 'pt' },
-    { id: 'standoff', title: 's11 standoff + "All ships. Weapons free."', from: st('standoff'), to: B + END_CUT, S: Q('vr_s11', 120), lod: 'lo', focus: 'pt' },
+    { id: 'warp', title: 's01 warp', from: 0, to: st('passby'), subj: { carrier: {} }, look: 'film', track: 'ardent' },
+    { id: 'passby', title: 's02 passby', from: st('passby'), to: st('arrivals'), subj: { carrier: {} }, look: 'side', track: 'ardent' },
+    { id: 'arrivals', title: 's04 arrivals', from: st('arrivals'), to: st('deploy'), subj: { carrier: {} }, look: 'film', track: 'ardent' },
+    { id: 'bay', title: 's05 deploy: Ardent launches', from: st('deploy'), to: st('deploy') + 7.5, subj: { ardentHull: true, fighter: { near: 'ardent', r: 40 } }, look: 'side', track: 'ardent' },
+    { id: 'fleet', title: 's05 deploy: the fleet forms up', from: st('deploy') + 7.5, to: st('talk'), subj: { carrier: {}, fighter: {} }, look: 'f04', track: 'subject' },
+    { id: 'talk', title: 's06 "All ships accounted for."', from: st('talk'), to: st('moons'), subj: { carrier: {}, fighter: {} }, look: 'f04', track: 'subject' },
+    // (s07 moons: cut from the VR version)
+    { id: 'contacts', title: 's08 "Seven ships inbound."', from: st('contacts'), to: st('emerge'), subj: Q('vr_c8car', 0) ? { carrier: {}, ark: {} } : { ark: {} }, look: 'f04', track: null },
+    { id: 'emerge', title: 's08e emerge: the hero ark launches', from: st('emerge'), to: st('emerge') + 6.4, subj: { ark: { near: 'hero', r: 20 }, shard: { near: 'hero', r: 45 } }, look: 'film', yaw: -120, track: null },   // -120: the sunlit hood side, the squads streaming out across
+    { id: 'line', title: 's08e emerge: the squads form', from: st('emerge') + 6.4, to: st('standoff'), subj: { ark: {}, shard: {} }, look: 'film', track: null },
+    { id: 'standoff', title: 's11 standoff + "All ships. Weapons free."', from: st('standoff'), to: B + END_CUT, subj: { carrier: {}, ark: {} }, look: 'f04', track: null },
   ];
-  list.forEach((s, i) => { s.i = i; });
-  return { list, end: B + END_CUT, battle: B, at: (t) => list.find((s) => t < s.to) || list[list.length - 1] };
+  list.forEach((s, i) => { s.i = i; s.S = S_VR; s.lod = HI; });
+  // the ripple edit: film time <-> VR time
+  const cut0 = st('moons'), cut1 = st('contacts');
+  const edl = [{ f0: 0, f1: cut0, v0: 0 }, { f0: cut1, f1: Infinity, v0: cut0 }];
+  const vr = (T) => (T < cut0 ? T : T >= cut1 ? T - (cut1 - cut0) : cut0);
+  const film = (t) => (t < cut0 ? t : t + (cut1 - cut0));
+  const end = B + END_CUT;
+  return { list, end, endV: vr(end), battle: B, edl, vr, film, cut: [cut0, cut1], at: (t) => list.find((s) => t < s.to) || list[list.length - 1] };
 }
 
-// eye(T) and front for a stage; W = the film world (js/world5.js), F = the film state. Computed from the same world
-// data the film's cameras use, so the view stays on the action whatever the timeline does.
-export function placeStage(s, T, F, W, TL) {
-  const sh = (id) => TL.shots.find((x) => x.id === id);
-  const posC = (k, t) => { const c = W.carrier(k, t, null); return c.p || W.C[k].p; };
-  const f = W.F04, R4 = f.clone().cross(UP).normalize(), d2r = Math.PI / 180;
-  const u = THREE.MathUtils.clamp((T - s.from) / (s.to - s.from), 0, 1);
-  switch (s.id) {
-    case 'warp': {   // the film's locked-off camera position (js/arrive3.js CAM01.off); the streak comes in from the left
-      const A = W.C[0].p, eye = A.clone().add(V(40, 8, 70)), yr = -44 * d2r;
-      return { eye, front: V(Math.sin(yr), 0, -Math.cos(yr)) };
-    }
-    case 'passby': {   // the film camera's fixed position beside the ship's line; front between the ship and the giant
-      const s0 = sh('passby').start, A0 = posC(0, s0), dir = W.C[0].dir;
-      const eye = A0.clone().addScaledVector(dir, -12).add(V(0, -8, 29));
-      const aim0 = A0.clone().addScaledVector(dir, -0.07 * W.Lc), aimE = posC(0, s0 + sh('passby').dur - 1e-3);
-      return { eye, front: hor(hor(aim0.clone().sub(eye)).add(hor(aimE.clone().sub(eye)).multiplyScalar(1.4))) };
-    }
-    case 'arrivals': {   // high behind Ardent on its line to the giant, 3/4 of the film's distance; a straight glide
-      const off = (lt) => f.clone().multiplyScalar((-330 + 2 * lt) * Q('vr_p4', 0.75)).add(V(0, 161 * Q('vr_p4', 0.75), 0));
-      const a = W.ardent04(s.from).add(off(0)), b = W.ardent04(s.to).add(off(s.to - s.from));
-      return { eye: a.lerp(b, u), front: f.clone() };
-    }
-    case 'bay': {   // under Ardent's belly looking up into the bay (the film's s05 v7 camera, held at r = 6.6)
-      const A = posC(0, s.from), q = W.Q04, pit = 34 * d2r, yaw = 112 * d2r;
-      const dir = V(Math.cos(pit) * Math.cos(yaw), Math.sin(pit), Math.cos(pit) * Math.sin(yaw)).normalize();
-      const tgt = V(-1.2, -2.8, 0), loc = (v) => v.clone().applyQuaternion(q).add(A);
-      const eye = loc(tgt.clone().addScaledVector(dir, -Q('vr_r5', 6.6)));
-      return { eye, front: hor(loc(tgt).sub(eye)) };
-    }
-    case 'fleet': {   // the high wide behind the fleet (s05 wide), pulled in for the headset's wider view; a slow glide back
-      const A = posC(0, s.from), k = Q('vr_p5', 0.76);
-      const at = (e) => A.clone().addScaledVector(f, THREE.MathUtils.lerp(-115, -235, e) * k).add(V(0, THREE.MathUtils.lerp(58, 118, e) * k, 0));
-      return { eye: at(0).lerp(at(1), u), front: f.clone() };
-    }
-    case 'talk': {   // low behind the fleet, on the film camera's line of sight toward the giant, 200 u closer
-      const A = posC(0, s.from), fh = hor(f), pit = -2.5 * d2r;
-      const look = hor(W.F04.clone()).multiplyScalar(Math.cos(pit)).add(V(0, Math.sin(pit), 0));
-      const cam = (e) => A.clone().addScaledVector(fh, THREE.MathUtils.lerp(-300, -285, e)).add(V(0, THREE.MathUtils.lerp(30, 29, e), 0));
-      const eye = cam(0).lerp(cam(1), u).addScaledVector(look, Q('vr_p6', 200));
-      return { eye, front: fh };
-    }
-    case 'moons': {   // out ahead of the fleet (the film's position); the film pans, here you look
-      const A = posC(0, s.from), gh = hor(new THREE.Vector3(0.86, -0.08, 0.5));
-      return { eye: A.clone().addScaledVector(gh, 2500).add(V(0, 80, 0)), front: gh };
-    }
-    case 'contacts': {   // out beside the arks' approach corridor, ahead of our line: they come in from the dark past
-      // the giant, huge and slow, and settle into their wall seen three-quarter on (head-on they are slivers)
-      const A = posC(0, s.from), hc = V(0, 0, 0); W.ARK.forEach((a) => hc.add(a.hold)); hc.multiplyScalar(1 / W.ARK.length);
-      const eye = A.clone().addScaledVector(f, Q('vr_c8f', 260)).addScaledVector(R4, -Q('vr_c8s', 330)).add(V(0, Q('vr_c8u', 40), 0));
-      return { eye, front: hor(hc.clone().addScaledVector(f, Q('vr_c8l', 900)).sub(eye)), pt: hc };
-    }
-    case 'emerge': {   // beside the hero ark's near hood (the film's close), 5 m off at this scale
-      const AK = W.ARK[W.HERO], loc = (x, y, z) => V(x, y, z).applyQuaternion(W.ARK_FACE).add(AK.hold);
-      const eye = loc(Q('vr_e9x', -0.3), Q('vr_e9y', 1.3), Q('vr_e9z', 11.0)), tgt = loc(1.5, 0.1, 3.5);
-      return { eye, front: hor(tgt.sub(eye)) };
-    }
-    case 'line': {   // behind and above the line of arks (the film's wide), half its distance; a slow glide back
-      const AK = W.ARK[W.HERO], hk = AK.hold, mf = X.clone().applyQuaternion(W.ARK_FACE), k = Q('vr_p9', 0.5);
-      const cam = (e) => {
-        const look = hk.clone().addScaledVector(mf, THREE.MathUtils.lerp(6, 8, e));
-        const cp = hk.clone().addScaledVector(mf, -THREE.MathUtils.lerp(65, 180, e)).add(V(0, THREE.MathUtils.lerp(71.5, 160, e), 0)).addScaledVector(R4, THREE.MathUtils.lerp(-65, -80, e));
-        return look.clone().add(cp.sub(look).multiplyScalar(k));
-      };
-      const look0 = hk.clone().addScaledVector(mf, 6);
-      return { eye: cam(0).lerp(cam(1), u), front: hor(look0.sub(cam(0))) };
-    }
-    case 'standoff': {   // side-on to both lines (the film's standoff), 65% of its distance, the same slow creep
-      const A = posC(0, s.from), hc = V(0, 0, 0); W.ARK.forEach((a) => hc.add(a.hold)); hc.multiplyScalar(1 / W.ARK.length);
-      const mid = A.clone().lerp(hc, 0.42).add(V(0, 30, 0)), k = Q('vr_p11', 0.65);
-      const cam = (lt) => A.clone().addScaledVector(f, -520 + 80 * lt / 4).addScaledVector(R4, -520).add(V(0, 70, 0));
-      const eye = (lt) => mid.clone().add(cam(lt).sub(mid).multiplyScalar(k));
-      return { eye: eye(T - s.from), front: hor(mid.clone().sub(eye(0))), pt: mid };
-    }
+// the scene's straight-ahead direction (horizontal, world)
+export function lookDir(s, W, filmCam0, T) {
+  const fl = hor(filmCam0.look.clone().sub(filmCam0.pos));
+  let f = fl;
+  if (s.look === 'f04') f = W.F04.clone().setY(0).normalize();
+  if (s.look === 'side') {   // broadside to Ardent (its posed heading), from the side the film camera is on
+    const c = W.carrier(0, T, null), ax = hor(c.q ? V(1, 0, 0).applyQuaternion(c.q) : c.dir || W.C[0].dir), n = ax.clone().cross(UP).normalize();
+    f = n.dot(fl) >= 0 ? n : n.negate();
   }
-  return { eye: V(0, 0, 0), front: V(0, 0, -1) };
+  const yo = Q('vr_y_' + s.id, s.yaw || 0) * d2r;   // a per-scene turn of the straight-ahead (degrees, + = to the left)
+  return yo ? f.clone().applyAxisAngle(UP, yo) : f;
+}
+
+// autoFrame: samples = [{ T, pts: [Vector3...] }] (world units), f = straight-ahead (horizontal, unit), v = glide
+// velocity (world units / s). Returns the eye at the scene's start, e0, so that every point at every sample is inside
+// the cone, as close as possible: for a fixed depth the sideways and vertical limits are separate intervals, so a
+// bisection on the depth finds the closest fit, and the eye is centred in what is left.
+export function autoFrame(samples, f, v, from, S) {
+  const r = f.clone().cross(UP).normalize();
+  const tA = Math.tan(CONE.az * d2r), tU = Math.tan(CONE.up * d2r), tD = Math.tan(CONE.down * d2r), zMin = CONE.zMin * S;
+  const A = [];   // points in the moving frame: a = p - v (T - from), as (r, u, f) components
+  for (const s of samples) for (const p of s.pts) { const a = p.clone().addScaledVector(v, -(s.T - from)); A.push([a.dot(r), a.y, a.dot(f)]); }
+  if (!A.length) return null;
+  const fMax = Math.min(...A.map((a) => a[2])) - zMin;
+  const test = (ef) => {
+    let rl = -Infinity, rh = Infinity, ul = -Infinity, uh = Infinity;
+    for (const [ar, au, af] of A) {
+      const Z = af - ef;
+      rl = Math.max(rl, ar - tA * Z); rh = Math.min(rh, ar + tA * Z);
+      ul = Math.max(ul, au - tU * Z); uh = Math.min(uh, au + tD * Z);
+    }
+    return rl <= rh && ul <= uh ? { er: (rl + rh) / 2, eu: (ul + uh) / 2 } : null;
+  };
+  let ef = fMax, ok = test(fMax);
+  if (!ok) {
+    let lo = 0, hi = 1;
+    while (!test(fMax - hi) && hi < 1e6) hi *= 2;
+    for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (test(fMax - m)) hi = m; else lo = m; }
+    ef = fMax - hi; ok = test(ef);
+  }
+  const e0 = r.clone().multiplyScalar(ok.er).add(UP.clone().multiplyScalar(ok.eu)).addScaledVector(f, ef);
+  return { e0, f: f.clone(), v: v.clone(), from };
+}
+
+// the stage's eye and straight-ahead at film time T (s.frame comes from autoFrame, made once at load)
+export function placeStage(s, T) {
+  const fr = s.frame;
+  return { eye: fr.e0.clone().addScaledVector(fr.v, Math.max(0, Math.min(T, s.to) - s.from)), front: fr.f };
+}
+
+// where a point is in the viewer's cone (degrees): az (+ right), el (+ up), and its distance in metres
+export function coneOf(p, eye, f, S) {
+  const r = f.clone().cross(UP).normalize(), d = p.clone().sub(eye), z = d.dot(f);
+  return { az: Math.atan2(d.dot(r), z) / d2r, el: Math.atan2(d.y, Math.hypot(z, d.dot(r))) / d2r, m: d.length() / S, z };
 }

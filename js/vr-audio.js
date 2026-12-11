@@ -3,10 +3,11 @@
 // sfx { at[], atLine[], len, vol }, voice lines at their timeline starts, beds ducked to 0.4 while a voice speaks.
 // The picture clock IS this audio clock (now()), so picture and sound cannot drift apart.
 // VR changes: everything except the voices is cut at `endAt` (the cut to black before the guns) with a short fade;
-// one-shot effects go through a stereo panner that leans toward where the action is (the look-here sound cue).
+// the moons scene is cut by a ripple edit (this.edl; picture and sound jump together, the sound crossfades across the
+// join); one-shot effects go through a stereo panner that leans toward where the action is (the look-here sound cue).
 export class AudioEngine {
-  constructor(TL, cues, endAt) {
-    this.TL = TL; this.cues = cues; this.endAt = endAt;
+  constructor(TL, cues, endAt, edl, XF = 0.3) {
+    this.TL = TL; this.cues = cues; this.endAt = endAt; this.edl = edl || [{ f0: 0, f1: Infinity, v0: 0 }]; this.XF = XF;
     this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
     this.master = this.ctx.createGain(); this.master.gain.value = 0.9;
     const lim = this.ctx.createDynamicsCompressor();   // a soft limiter: vol > 1 beds (mus_a 1.2) never clip
@@ -46,34 +47,62 @@ export class AudioEngine {
       onProgress && onProgress(++n / fs.length, f);
     }));
   }
-  voiceSpans() { return this.TL.lines.filter((l) => l.voice && l.shot).map((l) => [l.start - 0.1, l.start + l.len + 0.1]); }
-  // schedule everything from film time `from` (seconds), starting `lead` s from now
+  // the VR edit (stage.js): film segments [{ f0, f1, v0 }] played back to back; v0 = the segment's start in VR time
+  segOf(t) { let k = 0; this.edl.forEach((s, i) => { if (t >= s.f0) k = i; }); return k; }
+  vrOf(t) { const s = this.edl[this.segOf(t)]; return s.v0 + (t - s.f0); }
+  voiceSpans() { return this.TL.lines.filter((l) => l.voice && l.shot && l.start < this.endAt).map((l) => [this.vrOf(l.start - 0.1), this.vrOf(l.start) + l.len + 0.1]); }
+  // what is scheduled, in VR time: [{ file, v0, v1, f0, voice }] (tests)
+  schedule() { const o = []; this.pieces((c, s, a, b) => o.push({ file: c.file, voice: !!c.voice, f0: +a.toFixed(3), v0: +(s.v0 + a - s.f0).toFixed(3), v1: +(s.v0 + b - s.f0).toFixed(3) })); return o; }
+  // every cue cut into the edit's segments; beds and effects crossfade over +-XF across a join, voices play whole
+  pieces(fn) {
+    const n = this.edl.length;
+    for (const c of this.list()) {
+      const idx = c.voice ? [this.segOf(c.t0)] : this.edl.map((_, i) => i);
+      for (const i of idx) {
+        const s = this.edl[i], xi = !c.voice && i > 0 ? this.XF : 0, xo = !c.voice && i < n - 1 ? this.XF : 0;
+        const a = c.voice ? c.t0 : Math.max(c.t0, s.f0 - xi), b = c.voice ? c.t1 : Math.min(c.t1, s.f1 + xo);
+        if (b > a) fn(c, s, a, b, xi, xo);
+      }
+    }
+  }
+  // schedule everything from VR time `from` (seconds), starting `lead` s from now
   start(from = 0, lead = 0.1) {
     this.stopAll();
     const ctx = this.ctx, T0 = ctx.currentTime + lead; this.t0 = T0; this.from = from; this.state = 'playing';
-    const at = (t) => T0 + (t - from);
+    const at = (v) => T0 + (v - from);
     // the duck: 1 -> 0.4 around each voice (main.js eases at 0.08 per frame = a ~0.2 s time constant)
     const dg = this.duck.gain; dg.cancelScheduledValues(0); dg.setValueAtTime(1, ctx.currentTime);
     for (const [a, b] of this.voiceSpans()) { if (b < from) continue; dg.setTargetAtTime(0.4, Math.max(ctx.currentTime, at(a)), 0.2); dg.setTargetAtTime(1, Math.max(ctx.currentTime, at(b)), 0.2); }
-    for (const c of this.list()) {
-      if (c.t1 <= from) continue;
-      const buf = this.buffers.get(c.file); if (!buf) continue;
+    // a piecewise-linear gain from VR time vs on: pts = [[vrTime, value]...] sorted
+    const sched = (param, pts, vs) => {
+      const val = (v) => { if (v <= pts[0][0]) return pts[0][1]; for (let k = 1; k < pts.length; k++) if (v <= pts[k][0]) { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k]; return x1 > x0 ? y0 + (y1 - y0) * (v - x0) / (x1 - x0) : y1; } return pts[pts.length - 1][1]; };
+      param.setValueAtTime(val(vs), at(vs));
+      for (const [x, y] of pts) if (x > vs) param.linearRampToValueAtTime(y, at(x));
+    };
+    this.pieces((c, s, a, b, xi, xo) => {
+      const vOf = (t) => s.v0 + (t - s.f0), va = vOf(a), vb = vOf(b);
+      if (vb <= from) return;
+      const buf = this.buffers.get(c.file); if (!buf) return;
+      const vs = Math.max(from, va), ts = s.f0 + (vs - s.v0);
       const src = ctx.createBufferSource(); src.buffer = buf; src.loop = !!c.loop;
-      const g = ctx.createGain(); src.connect(g);
-      g.connect(c.voice ? this.master : c.oneShot ? this.pan : c.duck ? this.duck : this.master);
-      // envelope (main.js: env = min(1, (t - t0) / fadeIn, (t1 - t) / fadeOut)) as linear ramps
-      const vol = c.vol ?? 1, fi = c.fadeIn ?? 0.5, fo = c.fadeOut ?? 0.5, env = (t) => Math.max(0, Math.min(1, fi > 0 ? (t - c.t0) / fi : 1, fo > 0 ? (c.t1 - t) / fo : 1));
-      const s = Math.max(from, c.t0);
-      g.gain.setValueAtTime(vol * env(s), at(s));
-      if (fi > 0 && c.t0 + fi > s) g.gain.linearRampToValueAtTime(vol * env(c.t0 + fi), at(c.t0 + fi));
-      if (fo > 0 && c.t1 - fo > s) g.gain.setValueAtTime(vol * env(c.t1 - fo), at(c.t1 - fo));
-      g.gain.linearRampToValueAtTime(0, at(c.t1));
-      const off = (c.seek || 0) + (s - c.t0);
+      const g = ctx.createGain(), gs = ctx.createGain(); src.connect(g).connect(gs);
+      gs.connect(c.voice ? this.master : c.oneShot ? this.pan : c.duck ? this.duck : this.master);
+      // the cue's envelope (main.js: env = min(1, (t - t0) / fadeIn, (t1 - t) / fadeOut))
+      const vol = c.vol ?? 1, fi = c.fadeIn ?? 0.5, fo = c.fadeOut ?? 0.5;
+      const env = (t) => Math.max(0, Math.min(1, fi > 0 ? (t - c.t0) / fi : 1, fo > 0 ? (c.t1 - t) / fo : 1));
+      const bp = [...new Set([c.t0, c.t0 + fi, c.t1 - fo, c.t1])].filter((t) => t >= c.t0 && t <= c.t1).sort((x, y) => x - y);
+      sched(g.gain, bp.map((t) => [vOf(t), vol * env(t)]), vs);
+      // the join crossfade
+      const sp = [];
+      if (xi) sp.push([vOf(s.f0 - xi), 0], [vOf(s.f0 + xi), 1]);
+      if (xo) sp.push([vOf(s.f1 - xo), 1], [vOf(s.f1 + xo), 0]);
+      if (sp.length) sched(gs.gain, sp, vs);
+      const off = (c.seek || 0) + (ts - c.t0);
       const offW = c.loop ? off % buf.duration : off;
-      if (!c.loop && offW >= buf.duration) continue;
-      src.start(at(s), offW); src.stop(at(c.t1) + 0.02);
+      if (!c.loop && offW >= buf.duration) return;
+      src.start(at(vs), offW); src.stop(at(vb) + 0.02);
       this.live.push(src);
-    }
+    });
   }
   stopAll() { for (const s of this.live) { try { s.stop(); } catch (e) { /* */ } } this.live = []; this.state = 'stopped'; }
   now() { return this.state === 'stopped' ? this.from : this.from + (this.ctx.currentTime - this.t0); }

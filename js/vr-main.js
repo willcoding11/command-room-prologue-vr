@@ -1,7 +1,9 @@
 // vr-main.js : COMMAND ROOM prologue, everything before the battle, as a WebXR cutscene for Meta Quest (3 / 3S).
 // The film's director (js/shots5.js via film5vr.js), world (js/world5.js), timeline (js/timeline.js), models, voices,
-// music and sound beds run unchanged; what changes is where YOU are: each scene puts you at a fixed point (or a slow
-// straight glide) at a scale that suits it, and every cut is a dip through black (see ../DESIGN.md, js/stage.js).
+// music and sound beds run unchanged; what changes is where YOU are. v2 (Quest feedback): one scale for the whole
+// piece, one heading (you never turn your head: every scene's subject is framed straight ahead from its first frame),
+// hard cuts, the moons scene cut, the giant and moons as near 3D spheres, the VR Battle Room's starfield
+// (see ../DESIGN.md, js/stage.js).
 //   index.html              landing page: ENTER VR (Quest browser) or WATCH ON SCREEN (drag to look)
 //   ?t=60                   start at film time 60 s          ?scene=emerge   start at a scene
 //   ?hold=72.5              freeze the clock there (tests)   ?autoplay=1     start without a click (tests; no audio gesture)
@@ -12,7 +14,8 @@ import { createSky } from './sky.js';
 import { buildFilm, SUN } from './film.js';
 import { direct, buildExtras, beginFrame, endFrame } from './film5vr.js';
 import { buildTimeline } from './timeline.js';
-import { makeStages, placeStage, FADE_OUT, FADE_IN } from './stage.js';
+import { makeStages, placeStage, autoFrame, lookDir, coneOf, CONE, XF } from './stage.js';
+import { makeBody } from './bodies.js';
 import { AudioEngine } from './vr-audio.js';
 import { VRUI } from './vr-ui.js';
 import { makeBay, BAY } from './bay5.js';
@@ -62,8 +65,28 @@ buildExtras(F);
   const m = new THREE.Mesh(g, F.pools.carrier.mesh.material.clone()); m.material.clipIntersection = true; m.frustumCulled = false; parent.add(m); F.cutCarrier = m;
   log(`bay slab ${keep.length / 3} of ${idx.length / 3} hull triangles`); }
 const sky = createSky(); F.bg.add(sky.group);
-// the gas giant: the film's 200-segment sphere -> 96 (it is 13 degrees across; the silhouette stays round)
-F.giant.traverse((o) => { if (o.isMesh && o.geometry.type === 'SphereGeometry' && o.geometry.parameters.widthSegments > 96) { const p = o.geometry.parameters; o.geometry.dispose(); o.geometry = new THREE.SphereGeometry(p.radius, 96, 58); } });
+// the stars: the VR Battle Room's (js/main.js there): 1800 points on a 90-140 m shell round the head, 1.6 px,
+// blue-grey 0x8899bb, no size attenuation, no tone mapping. The film's starfield, Milky Way band and scope field are hidden.
+const stars = (() => {
+  const n = 1800, p = new Float32Array(n * 3); let seed = 20261210;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < n; i++) { const u = rnd() * 2 - 1, a = rnd() * Math.PI * 2, r = 90 + rnd() * 50, k = Math.sqrt(1 - u * u); p.set([k * Math.cos(a) * r, u * r, k * Math.sin(a) * r], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: 0x8899bb, size: 1.6, sizeAttenuation: false, fog: false, toneMapped: false }));
+  pts.renderOrder = -10; pts.frustumCulled = false; return pts;
+})();
+for (const o of sky.group.children) if (o !== sky.sun && o !== sky.arks) o.visible = false;
+sky.group.add(stars);
+// the giant and its moons as near 3D spheres (drawn in the sky pass, before the ships): each sits in its true
+// direction but at a few tens of metres (stereo depth) and bigger: the giant system is seen through an angular zoom ZG
+// about the giant's centre (directions away from it and every apparent size x ZG; the moons another x KM), so some
+// moons fall outside the forward view. The film's own giant (at 4e5 units) and its fg moons are hidden.
+const ZG = +(Q.get('vr_pz') || 1.8), KM = +(Q.get('vr_km') || 2.0);
+const PL = new THREE.Group(); F.bg.add(PL);
+const giantP = makeBody('saturn', 1, SUN, { seg: 96, amb: 0.003 }); giantP.userData.u.uExp.value = 0.5; PL.add(giantP);
+const moonP = [0, 1, 2, 3].map(() => { const b = makeBody('moon', 1, SUN, { seg: 48, amb: 0.01 }); PL.add(b); return b; });
+const RHO_G = Math.atan(F.giant.userData.R / F.giant.position.length());   // the film giant's angular radius (6.5 deg)
+F.giant.visible = false;
 F.glowL.n = Math.min(F.glowL.n, 4000);   // glow sprite cap
 // world-size sprites under a scaled viewer: the film's sprite / bolt shaders mix world sizes with view-space depth;
 // in VR view space is metres (the rig carries the scale S), so world sizes are divided by uWS = S
@@ -84,7 +107,7 @@ const bgRig = new THREE.Group(); F.bg.add(bgRig);
 const bgCam = new THREE.PerspectiveCamera(80, innerWidth / innerHeight, 0.05, 2e6); bgRig.add(bgCam);
 const ui = new VRUI(rig, camera);
 const seat = new THREE.Vector3(0, 1.2, 0);           // head position in the reference space at the start (metres)
-let seatWait = 0, yawAt = null;                      // yawAt: viewer's head yaw (rig space) used to aim each scene
+let seatWait = 0, yawAt = 0;                         // yawAt: the head's yaw when playback starts = "forward" for the whole piece
 let deskYaw = 0, deskPitch = 0;
 
 // ---------------------------------------------------------------- timeline, stages, audio
@@ -94,7 +117,7 @@ const manifest = await (await fetch('audio/lines.json')).json();
 const TL = buildTimeline(data.lines, manifest);
 const cues = await (await fetch('data/cues.json')).json();
 const STG = makeStages(TL);
-const audio = new AudioEngine(TL, cues, STG.end);
+const audio = new AudioEngine(TL, cues, STG.end, STG.edl, XF);
 status('Loading sound...');
 await audio.load((k, f) => status(`Loading sound ${Math.round(k * 100)}%`));
 const shotAt = (t) => { for (const s of TL.shots) if (t < s.start + s.dur) return s; return TL.shots[TL.shots.length - 1]; };
@@ -111,7 +134,7 @@ function subtitleAt(t) {
   return best;
 }
 window.__timeline = TL;
-log(`timeline ${TL.total.toFixed(2)} s; VR cut at ${STG.end.toFixed(2)} s; ${STG.list.length} scenes; ${audio.files().length} sound files`);
+log(`timeline ${TL.total.toFixed(2)} s; VR cut at film ${STG.end.toFixed(2)} s = VR ${STG.endV.toFixed(2)} s (moons ${STG.cut.map((x) => x.toFixed(2)).join('-')} cut); ${STG.list.length} scenes; ${audio.files().length} sound files`);
 
 // ---------------------------------------------------------------- one frame at film time t
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -124,32 +147,97 @@ function setLOD(lod) {
   }
 }
 function headYaw() { _e.setFromQuaternion(camera.quaternion, 'YXZ'); return _e.y; }
-function fadeAt(t) {
-  if (t >= STG.end) return 1;
-  const s = STG.at(t), last = s.i === STG.list.length - 1;
-  const fo = last ? 0.12 : FADE_OUT;
-  const aOut = THREE.MathUtils.clamp((t - (s.to - fo)) / fo, 0, 1);
-  const aIn = 1 - THREE.MathUtils.clamp((t - s.from) / FADE_IN, 0, 1);
-  return Math.max(aOut, aIn);
-}
-function frame(t, dt) {
-  const T = Math.min(t, STG.end - 1e-3);
-  const stage = STG.at(T);
-  if (stage !== curStage) {   // a new scene (we are in the black): pick its LOD, aim it where the viewer is looking
-    curStage = stage; setLOD(stage.lod); yawAt = headYaw();
-  }
+// the director, posing the world at film time T (the battle's first 1.75 s hold the standoff's view while the world
+// runs on: their line lights up before the guns)
+function pose(T) {
   let shot = shotAt(T), lt = T - shot.start;
-  const ext = shot.id === 'battle';   // 'battle' 0 .. 1.75 s: the standoff view held (its camera clamped), the world runs on
+  const ext = shot.id === 'battle';
   if (ext) { shot = standoffShot; lt = shot.dur - 1e-3; }
   const c0 = performance.now();
   beginFrame(F, T);
   const st = direct(shot, lt, F, TL, T);
-  if (ext) {   // their line lights up (the film's battle 'wake': hull glow, amber-white) before the guns
+  if (ext) {   // the film's battle 'wake': hull glow, amber-white
     const B = TL.shots.find((s) => s.id === 'battle'), wk = THREE.MathUtils.smoothstep(T - B.start, B.marks.wake, B.marks.wake + 0.45);
     F.S.ark.mat.userData.uWake.value = wk * 3.0; F.S.ark.mat.userData.uWakeCol.value.setRGB(0.2, 0.144, 0.09);
   }
   endFrame(F);
-  const cpu = performance.now() - c0;
+  return { st, shot, cpu: performance.now() - c0 };
+}
+// the scene's subject: the posed instances of its ship pools (centre, nose and tail of each), from the director itself
+const POOL_ROLE = { carrier: 'carrier', cruiser: 'cruiser', fighter: 'fighter', ark: 'ark', shard: 'arksfighter' };
+const _m4 = new THREE.Matrix4(), _p = new THREE.Vector3(), _sc = new THREE.Vector3(), XA = new THREE.Vector3(1, 0, 0);
+function subjectPts(stage, T) {
+  const out = [], W = F.W;
+  const anchor = (k) => (k === 'ardent' ? (W.carrier(0, T, null).p || W.C[0].p) : W.ARK[W.HERO].hold);
+  if (stage.subj.ardentHull) { const c = W.carrier(0, T, null), p = (c.p || W.C[0].p).clone(), ax = XA.clone().applyQuaternion(c.q || W.C[0].q); out.push(p, p.clone().addScaledVector(ax, W.Lc / 2), p.clone().addScaledVector(ax, -W.Lc / 2)); }
+  for (const [pool, o] of Object.entries(stage.subj)) {
+    if (pool === 'ardentHull') continue;
+    const P = F.pools[pool], arr = P.mesh.instanceMatrix.array, len0 = F.S[POOL_ROLE[pool]].len, A = o.near ? anchor(o.near) : null;
+    for (let i = 0; i < P.count; i++) {
+      _m4.fromArray(arr, i * 16); _m4.decompose(_p, _q, _sc);
+      if (A && _p.distanceTo(A) > o.r) continue;
+      const half = _sc.y * len0 / 2, ax = XA.clone().applyQuaternion(_q);
+      out.push(_p.clone(), _p.clone().addScaledVector(ax, half), _p.clone().addScaledVector(ax, -half));
+    }
+  }
+  return out;
+}
+const sampleTimes = (s, n) => Array.from({ length: n }, (_, k) => s.from + 0.03 + (s.to - s.from - 0.06) * k / (n - 1));
+// frame each scene once at load (stage.js autoFrame): straight-ahead direction, glide, closest fit in the cone
+function frameStage(s) {
+  const samples = []; let cam0 = null;
+  for (const T of sampleTimes(s, 12)) {
+    const { st } = pose(T);
+    if (!cam0) cam0 = { pos: st.cam.pos.clone(), look: st.cam.look.clone() };
+    const pts = subjectPts(s, T); if (pts.length) samples.push({ T, pts });
+  }
+  const f = lookDir(s, F.W, cam0, s.from + 0.03);
+  const v = new THREE.Vector3();
+  if (s.track && samples.length > 1) {
+    const a = samples[0], b = samples[samples.length - 1];
+    const c = (sm) => (s.track === 'ardent' ? (F.W.carrier(0, sm.T, null).p || F.W.C[0].p).clone() : sm.pts.reduce((m, p) => m.add(p), new THREE.Vector3()).multiplyScalar(1 / sm.pts.length));
+    v.copy(c(b).sub(c(a))).multiplyScalar(1 / (b.T - a.T));
+    const vmax = CONE.vMax * s.S; if (v.length() > vmax) v.setLength(vmax);
+  }
+  s.frame = autoFrame(samples, f, v, s.from, s.S) || { e0: cam0.pos.clone(), f, v, from: s.from };
+  // the giant layer sits just beyond the scene's farthest subject (16-32 m), the moons a little nearer
+  let far = 0; for (const sm of samples) { const e = placeStage(s, sm.T).eye; for (const p of sm.pts) far = Math.max(far, p.distanceTo(e) / s.S); }
+  s.dG = THREE.MathUtils.clamp(far * 1.15, 16, 32); s.dM = Math.max(12, s.dG * 0.72);
+}
+// the subject in the cone over a scene (tests): az / el in degrees, distance in metres, glide speed in m/s
+function coneReport(s, n = 15) {
+  const rows = [];
+  for (const T of sampleTimes(s, n)) {
+    pose(T); const P = placeStage(s, T), pts = subjectPts(s, T);
+    if (!pts.length) { rows.push({ T: +T.toFixed(2), n: 0 }); continue; }
+    const c = pts.map((p) => coneOf(p, P.eye, P.front, s.S));
+    const mm = (k, f) => +f(...c.map((x) => x[k])).toFixed(1);
+    rows.push({ T: +T.toFixed(2), n: pts.length / 3, az: [mm('az', Math.min), mm('az', Math.max)], el: [mm('el', Math.min), mm('el', Math.max)], m: [mm('m', Math.min), mm('m', Math.max)] });
+  }
+  const ok = rows.filter((r) => r.n);
+  const ext = (k, i, f) => f(...ok.map((r) => r[k][i]));
+  return { id: s.id, speed: +(s.frame.v.length() / s.S).toFixed(3), dG: +s.dG.toFixed(1), start: ok[0], az: [ext('az', 0, Math.min), ext('az', 1, Math.max)], el: [ext('el', 0, Math.min), ext('el', 1, Math.max)], m: [ext('m', 0, Math.min), ext('m', 1, Math.max)], rows };
+}
+// the giant and moons layer (PL above), for the eye at `eye` (world units)
+const _g = new THREE.Vector3(), _d = new THREE.Vector3(), _ax = new THREE.Vector3();
+function planets(eye, stage, T) {
+  const on = !!F.sets.lantern.bg?.visible;
+  F.giant.updateWorldMatrix(true, false); F.giant.getWorldPosition(_g).normalize();
+  giantP.userData.u.uT.value = T; giantP.visible = on; giantP.position.copy(_g).multiplyScalar(stage.dG); giantP.scale.setScalar(stage.dG * Math.tan(RHO_G * ZG)); F.giant.getWorldQuaternion(giantP.quaternion);
+  F.moonArks.forEach((m, i) => {
+    const P = moonP[i]; P.visible = on && m.visible; m.visible = false; if (!P.visible) return;
+    _d.copy(m.position).sub(eye); const dist = _d.length(); _d.normalize();
+    const ang = Math.asin(Math.min(1, m.scale.x / dist)), th = Math.acos(THREE.MathUtils.clamp(_g.dot(_d), -1, 1));
+    _ax.crossVectors(_g, _d); if (_ax.lengthSq() > 1e-12) _d.copy(_g).applyAxisAngle(_ax.normalize(), Math.min(Math.PI * 0.9, th * ZG));
+    P.position.copy(_d).multiplyScalar(stage.dM); P.scale.setScalar(stage.dM * Math.tan(Math.min(1.2, ang * ZG * KM))); P.quaternion.copy(m.quaternion);
+    P.userData.u.uExp.value = m.userData.u.uExp.value; P.userData.u.uT.value = m.userData.u.uT.value;
+  });
+}
+function frame(t, dt) {   // t: film time
+  const T = Math.min(t, STG.end - 1e-3);
+  const stage = STG.at(T);
+  if (stage !== curStage) { curStage = stage; setLOD(stage.lod); }   // a hard cut: same heading, new place
+  const { st, shot, cpu } = pose(T);
   // sets (main.js)
   for (const [name, s] of Object.entries(F.sets)) { if (s.group) s.group.visible = name === st.set; if (s.bg) s.bg.visible = false; }
   const S0 = F.sets[st.set]; if (S0.bg) S0.bg.visible = true;
@@ -157,13 +245,14 @@ function frame(t, dt) {
   F.sun.castShadow = false;
   F.sun.position.copy(st.sunLight || SUN).multiplyScalar(100); F.sun.target.position.set(0, 0, 0); F.sun.target.updateMatrixWorld();
   if (F.sun.userData.i0 === undefined) F.sun.userData.i0 = F.sun.intensity; F.sun.intensity = F.sun.userData.i0 * (st.sunK ?? 1);
-  // the viewer
-  const P = placeStage(stage, T, F, F.W, TL), S = stage.S;
-  const yaw = Math.atan2(-P.front.x, -P.front.z) - (yawAt || 0);   // rig yaw that puts the scene's front where the head looks
+  // the viewer: one scale, one heading (each scene's straight-ahead is put where you faced when it started)
+  const P = placeStage(stage, T), S = stage.S;
+  const yaw = Math.atan2(-P.front.x, -P.front.z) - yawAt;
   rig.quaternion.setFromAxisAngle(_v.set(0, 1, 0), yaw); rig.scale.setScalar(S);
   rig.position.copy(P.eye).sub(_v.copy(seat).multiplyScalar(S).applyQuaternion(rig.quaternion));
   rig.updateMatrixWorld(true);
   bgRig.quaternion.copy(rig.quaternion); bgRig.position.copy(seat).applyQuaternion(rig.quaternion).negate(); bgRig.updateMatrixWorld(true);
+  planets(P.eye, stage, T);
   // per-eye projection for the pixel-sized sprites
   const xc = renderer.xr.isPresenting ? renderer.xr.getCamera() : null;
   if (xc && xc.cameras.length) { const vp = xc.cameras[0].viewport; if (vp.w > 0) { size.w = vp.z; size.h = vp.w; } }
@@ -180,18 +269,13 @@ function frame(t, dt) {
   sky.update(bgCam, { ...sk, t: T, px: size.h / 1080, leadOff: new THREE.Vector2() });
   if (sk.col) sky.sun.material.uniforms.uCol.value.setRGB(...sk.col);
   sky.sun.up.set(0, 1, 0); bgCam.getWorldPosition(_v); sky.sun.lookAt(_v);
-  // overlays: fade, subtitles, look-here cue (+ the sound leaning toward it)
-  ui.setFade(fadeAt(t));
+  // overlays: black after the cut; subtitles; the one-shot effects lean toward straight ahead if you look away
+  ui.setFade(t >= STG.end ? 1 : 0);
   ui.subtitle(subtitleAt(t));
-  let fdir;
-  if (stage.focus === 'ardent') { const c = F.W.carrier(0, T, null); fdir = c.visible && c.p ? c.p.clone().sub(P.eye) : st.cam.look.clone().sub(st.cam.pos); }
-  else if (stage.focus === 'pt') fdir = (P.pt || st.cam.look).clone().sub(P.eye);
-  else fdir = st.cam.look.clone().sub(st.cam.pos);
-  fdir.normalize().applyQuaternion(_q.copy(rig.quaternion).invert());
-  const az = ui.lookCue(fdir, dt, t < STG.end - 0.2 && fadeAt(t) < 0.5);
+  const az = ui.lookCue(P.front.clone().applyQuaternion(_q.copy(rig.quaternion).invert()), dt, false);
   audio.setPan(Math.sin(az) * 0.6);
   ui.follow(dt);
-  // render: sky layer, clear depth, the set
+  // render: the sky and the planets, clear depth, the set
   renderer.info.reset();
   renderer.clear();
   renderer.render(F.bg, bgCam);
@@ -205,18 +289,19 @@ function frame(t, dt) {
 }
 
 // ---------------------------------------------------------------- playback state
+let ready = false;
 let mode = 'idle';           // idle | preroll | playing | paused | ended
 let prerollT = 0, hold = Q.has('hold') ? +Q.get('hold') : null, last = performance.now(), endT = 0;
 const startAt = Q.has('scene') ? (STG.list.find((s) => s.id === Q.get('scene')) || STG.list[0]).from : +(Q.get('t') || 0);
-function play(from = startAt) { mode = 'preroll'; prerollT = 0; audio.stopAll(); audio.from = from; curStage = null; }
-function begin() { audio.ctx.resume(); audio.start(audio.from, 0.15); mode = 'playing'; }
+function play(from = startAt) { mode = 'preroll'; prerollT = 0; audio.stopAll(); audio.from = STG.vr(from); curStage = null; }   // from: film time
+function begin() { yawAt = renderer.xr.isPresenting ? headYaw() : 0; audio.ctx.resume(); audio.start(audio.from, 0.15); mode = 'playing'; }   // forward = where you face now
 async function togglePause() {
   if (mode === 'playing') { await audio.pause(); mode = 'paused'; }
   else if (mode === 'paused') { await audio.resume(); mode = 'playing'; }
   else if (mode === 'ended') play(0);
 }
 function restart() { play(0); }
-const filmTime = () => (hold !== null ? hold : mode === 'idle' || mode === 'preroll' ? audio.from : Math.max(0, audio.now()));
+const filmTime = () => (hold !== null ? hold : STG.film(mode === 'idle' || mode === 'preroll' ? audio.from : Math.max(0, audio.now())));
 
 // ---------------------------------------------------------------- input: controller A/X pause-resume, B/Y restart;
 // at the end, A/X, trigger or a pinch replays. No input needed: it just plays.
@@ -271,6 +356,7 @@ addEventListener('resize', () => { if (renderer.xr.isPresenting) return; rendere
 
 // ---------------------------------------------------------------- the loop
 renderer.setAnimationLoop((time, xrFrame) => {
+  if (!ready) return;   // the scenes are framed after the first frames could run
   const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (!renderer.xr.isPresenting) {   // screen preview / tests: the head is the seat, turned by dragging
     camera.position.copy(seat); camera.quaternion.setFromEuler(_e.set(deskPitch, deskYaw, 0, 'YXZ'));
@@ -288,14 +374,19 @@ renderer.setAnimationLoop((time, xrFrame) => {
   else if (mode === 'ended') ui.message(['', 'A / X, trigger or pinch: watch again'], Math.min(1, (now - endT) / 800));
   else ui.message(null);
   if (mode === 'idle' && !Q.has('autoplay')) ui.setFade(0);
+  if (mode === 'preroll' && renderer.xr.isPresenting) ui.setFade(1);   // black while the head pose settles
 });
 if (Q.get('autoplay') === '1') { play(); }
 
 // ---------------------------------------------------------------- test hooks (ForemanBox: tools/test-vr.mjs)
 window.__vr = {
-  stages: STG.list.map((s) => ({ id: s.id, title: s.title, from: +s.from.toFixed(3), to: +s.to.toFixed(3), S: s.S, lod: s.lod })),
+  stages: STG.list.map((s) => ({ id: s.id, title: s.title, from: +s.from.toFixed(3), to: +s.to.toFixed(3), vFrom: +STG.vr(s.from).toFixed(3), vTo: +STG.vr(s.to).toFixed(3), S: s.S, lod: s.lod })),
+  edl: STG.edl.map((e) => ({ ...e, f1: Number.isFinite(e.f1) ? e.f1 : null })), cut: STG.cut, endV: STG.endV,
+  frames: () => STG.list.map((s) => ({ id: s.id, e0: s.frame.e0.toArray().map((x) => +x.toFixed(1)), f: s.frame.f.toArray().map((x) => +x.toFixed(3)), v: s.frame.v.toArray().map((x) => +x.toFixed(2)), dG: +s.dG.toFixed(1), dM: +s.dM.toFixed(1) })),
+  cone: () => STG.list.map((s) => coneReport(s)),
+  schedule: () => audio.schedule(),
   end: STG.end, hold: (t) => { hold = t; }, release: () => { hold = null; },
-  state: () => ({ mode, t: filmTime(), stage: STG.at(Math.min(filmTime(), STG.end - 1e-3)).id, info: lastStageInfo, audio: audio.state, ctx: audio.ctx.state }),
+  state: () => ({ mode, t: filmTime(), vt: audio.now(), stage: STG.at(Math.min(filmTime(), STG.end - 1e-3)).id, info: lastStageInfo, audio: audio.state, ctx: audio.ctx.state }),
   stats: () => Object.fromEntries(Object.entries(stats).map(([k, s]) => [k, { frames: s.n, avgCalls: +(s.calls / s.n).toFixed(1), maxCalls: s.maxCalls, avgTris: Math.round(s.tris / s.n), maxTris: s.maxTris, avgCpuMs: +(s.cpu / s.n).toFixed(2), maxCpuMs: +s.maxCpu.toFixed(2), maxGlows: s.glows, maxSprites: s.sprites }])),
   resetStats: () => { for (const k in stats) delete stats[k]; },
   cues: () => audio.list().map((c) => ({ file: c.file, t0: +c.t0.toFixed(3), t1: +c.t1.toFixed(3), vol: c.vol, voice: !!c.voice, oneShot: !!c.oneShot, duck: !!c.duck })),
@@ -305,10 +396,7 @@ window.__vr = {
     const u8 = new Uint8Array(B.data.buffer); let bin = ''; for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
     return { meta: { key: B.key, hz: B.hz, nf: B.nf, meta: B.meta }, b64: btoa(bin) }; },
 };
-// warm-up: one frame of every scene so the shader programs are compiled before playback
-status('Preparing scenes...');
-for (const s of STG.list) frame(Math.min(s.to - 0.05, s.from + 0.5), 0.016);
-curStage = null; for (const k in stats) delete stats[k];
+pose(0);   // builds the film's world (F.W)
 // VR-only world overrides (the film's 2D renders are untouched):
 //  - our fighters hold their pre-battle pose through the battle's first 1.75 s (in the film the battle shot flies
 //    them by hand; world5's melee blend would start drifting them out of their blocks before the cut)
@@ -321,6 +409,15 @@ curStage = null; for (const k in stats) delete stats[k];
     const buf = await (await fetch('data/shards.bin')).arrayBuffer();
     installShardBake(W, { ...meta, data: new Float32Array(buf) }); log(`shard bake: ${meta.meta.length} craft, ${(buf.byteLength / 1e6).toFixed(1)} MB`);
   } catch (e) { log('shard bake not used: ' + (e.message || e)); } }
+// frame every scene (stage.js autoFrame) from the posed world
+status('Framing scenes...');
+for (const s of STG.list) frameStage(s);
+log('framed: ' + STG.list.map((s) => `${s.id} ${(s.frame.v.length() / s.S).toFixed(2)} m/s dG ${s.dG.toFixed(0)} m`).join('; '));
+// warm-up: one frame of every scene so the shader programs are compiled before playback
+status('Preparing scenes...');
+for (const s of STG.list) frame(Math.min(s.to - 0.05, s.from + 0.5), 0.016);
+curStage = null; for (const k in stats) delete stats[k];
+ready = true;
 status('');
 document.body.classList.add('ready');
 log('ready');

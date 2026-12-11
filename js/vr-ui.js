@@ -1,5 +1,5 @@
 // vr-ui.js : the few things the cutscene draws on top of the film: the fade (a black shell round the head), the
-// subtitles (a small card below the line of sight that follows the head lazily, never locked to it), the look-here
+// subtitles (an upright card below the line of sight that follows the head's yaw lazily, never locked to it), the look-here
 // cue (a soft pulsing glow at the edge of view on the side the story is, only after you have looked away for a while)
 // and the pause / replay cards. Sizes are in metres; the groups live under the rig (which carries the world scale).
 import * as THREE from 'three';
@@ -20,9 +20,10 @@ export class VRUI {
     this.fadeMat = new THREE.MeshBasicMaterial({ color: 0, side: THREE.BackSide, transparent: true, depthTest: false, depthWrite: false, opacity: 1, toneMapped: false });
     this.fade = new THREE.Mesh(new THREE.SphereGeometry(0.25, 16, 12), this.fadeMat); this.fade.renderOrder = 10000; this.fade.frustumCulled = false;
     camera.add(this.fade);
-    // lazy-follow group: at the head, turning after it slowly
+    // lazy-follow group: at the head, turning after it slowly (yaw only)
     this.hud = new THREE.Group(); rig.add(this.hud); this.hudYaw = null;
-    this.sub = card(1.1, 0.2); this.sub.m.position.set(0, -0.62, -1.6); this.sub.m.rotation.x = 0.35; this.hud.add(this.sub.m);
+    // upright, facing you straight on (no pitch), 1.6 m out and 0.42 m below the eye line (~15 deg down)
+    this.sub = card(1.1, 0.2); this.sub.m.position.set(0, -0.42, -1.6); this.hud.add(this.sub.m);
     this.msg = card(1.0, 0.36); this.msg.m.position.set(0, 0, -1.5); this.hud.add(this.msg.m);
     // the look-here glow (head-locked but at the edge of view, soft)
     const gc = document.createElement('canvas'); gc.width = gc.height = 128; const gg = gc.getContext('2d');
